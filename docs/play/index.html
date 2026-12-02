@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jugar Río Limpio Adventure (WebGL) | Pixel-Dev-Squad · UNAD</title>
+  <meta name="description" content="Versión WebGL accesible de Río Limpio Adventure: Misión Reciclaje, videojuego educativo 2D sobre la Resolución 2184 de 2019 en Colombia.">
+  <link rel="shortcut icon" href="TemplateData/favicon.ico">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'primary': '#166534',
+            'on-primary': '#FFFFFF',
+            'primary-container': '#EAF4E7',
+            'on-primary-container': '#003918',
+            'secondary': '#12344D',
+            'on-secondary': '#FFFFFF',
+            'secondary-container': '#E7F2FF',
+            'on-secondary-container': '#11334C',
+            'tertiary': '#0E7490',
+            'on-tertiary': '#FFFFFF',
+            'surface': '#F7FAF8',
+            'on-surface': '#12344D',
+            'surface-card': '#FFFFFF',
+            'on-surface-muted': '#434846',
+            'warm-sand': '#FEF9EC',
+            'outline': '#D8E3DC',
+            'bin-white': '#FFFFFF',
+            'bin-green': '#166534',
+            'bin-black': '#181C1C',
+            'bin-red': '#93000A',
+          },
+          fontFamily: {
+            'display': ['"Mulish"', 'sans-serif'],
+            'headline': ['"Mulish"', 'sans-serif'],
+            'title': ['"Mulish"', 'sans-serif'],
+            'body': ['"Instrument Sans"', 'sans-serif'],
+            'label': ['"Instrument Sans"', 'sans-serif'],
+            'mono': ['"Spline Sans Mono"', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Mulish:wght@600;700;800&amp;family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      overflow: hidden;
+      vertical-align: middle;
+    }
+    .canvas-frame {
+      position: relative;
+      width: 100%;
+      max-width: 960px;
+      aspect-ratio: 16 / 9;
+      margin: 0 auto;
+      background-color: #0b1929;
+      overflow: hidden;
+      border-radius: 10px;
+      border: 1px solid #335570;
+    }
+    #unity-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      background-color: #0b1929;
+    }
+    .canvas-frame:fullscreen,
+    .canvas-frame:-webkit-full-screen {
+      max-width: none;
+      width: 100vw;
+      height: 100vh;
+      aspect-ratio: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #000000;
+      border: 0;
+      border-radius: 0;
+    }
+    .canvas-frame:fullscreen #unity-canvas,
+    .canvas-frame:-webkit-full-screen #unity-canvas {
+      width: min(100vw, calc(100vh * 16 / 9));
+      height: min(100vh, calc(100vw * 9 / 16));
+    }
+    .msg-error { background: #93000A; color: #ffffff; padding: 10px 14px; border-radius: 8px; margin-top: 8px; font-weight: 600; }
+    .msg-warning { background: #92400E; color: #ffffff; padding: 10px 14px; border-radius: 8px; margin-top: 8px; font-weight: 600; }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col">
+
+    <a href="#game-stage" class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-secondary focus:text-on-secondary focus:rounded font-label text-sm">
+      Saltar directamente al videojuego
+    </a>
+
+    <header class="sticky top-0 z-40 bg-surface-card border-b border-outline">
+      <div class="max-w-7xl mx-auto px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-4">
+        <a href="../index.html" class="flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary rounded">
+          <img src="../assets/logo_rio_limpio.png" alt="Logo de Río Limpio Adventure" class="w-10 h-10 rounded-md object-contain bg-surface p-1 border border-outline shrink-0">
+          <div class="flex flex-col">
+            <span class="font-title font-bold text-base text-secondary leading-tight">Río Limpio Adventure</span>
+            <span class="font-body text-sm text-on-surface-muted leading-tight">Pixel-Dev-Squad · UNAD</span>
+          </div>
+        </a>
+
+        <nav aria-label="Navegación principal" class="flex flex-wrap items-center gap-4">
+          <a href="../index.html" class="font-label font-semibold text-sm text-on-surface-muted hover:text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary rounded px-2 py-1">Volver al E-Portafolio</a>
+          <a href="#controles-accesibles" class="font-label font-semibold text-sm text-on-surface-muted hover:text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary rounded px-2 py-1">Controles</a>
+          <a href="#guia-colores" class="font-label font-semibold text-sm text-on-surface-muted hover:text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary rounded px-2 py-1">Resolución 2184</a>
+          <a href="https://github.com/andresgongon/Pixel-Dev-Squad" target="_blank" rel="noopener noreferrer" class="font-label font-semibold text-sm text-secondary border border-outline rounded px-3 py-1.5 hover:bg-secondary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary">GitHub</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="contenido-principal" class="flex-1 py-10">
+      <div class="max-w-6xl mx-auto px-6 lg:px-8 flex flex-col gap-10">
+
+        <section aria-labelledby="play-heading" class="flex flex-col gap-3">
+          <div class="inline-flex items-center gap-2 self-start px-3 py-1 rounded bg-primary-container text-on-primary-container border border-outline font-label font-semibold text-xs">
+            <span class="material-symbols-outlined text-base" aria-hidden="true">sports_esports</span>
+            <span>Versión WebGL Pública · Etapa 5 · WCAG 2.2 AA / DUA</span>
+          </div>
+          <h1 id="play-heading" class="font-display font-extrabold text-3xl md:text-4xl text-secondary">
+            Juega Río Limpio Adventure en tu navegador
+          </h1>
+          <p class="text-base md:text-lg text-on-surface-muted max-w-3xl">
+            Clasifica los 20 residuos cotidianos bajo el código de colores de Colombia (Resolución 2184 de 2019) para recuperar el río andino. Inicia en <strong class="text-secondary">Modo Libre</strong> para aprender sin reloj o cambia a <strong class="text-secondary">Modo Reto</strong> contrarreloj.
+          </p>
+        </section>
+
+        <section id="game-stage" aria-labelledby="stage-heading" class="bg-secondary text-on-secondary rounded-2xl p-4 md:p-6 flex flex-col gap-4">
+          <div class="max-w-[960px] w-full mx-auto flex flex-wrap items-center justify-between gap-2">
+            <h2 id="stage-heading" class="font-title font-bold text-base text-on-secondary">
+              Estación de Reciclaje Andina — Unity WebGL (v3.0)
+            </h2>
+            <span class="font-mono text-xs px-2.5 py-1 rounded bg-tertiary text-on-tertiary">Resolución adaptable 16:9</span>
+          </div>
+
+          <div id="canvas-frame" class="canvas-frame">
+            <canvas
+              id="unity-canvas"
+              width="1920"
+              height="1080"
+              tabindex="0"
+              role="application"
+              aria-label="Lienzo interactivo del videojuego Río Limpio Adventure. Haz clic o enfoca el lienzo para escribir tu nombre, usar las teclas 1 a 4 para elegir caneca, M para silenciar audio y ESC para volver al menú."
+            >
+              Tu navegador no soporta WebGL. Abre este enlace en Chrome, Firefox, Edge o Safari actualizado para jugar.
+            </canvas>
+
+            <div id="unity-loading-overlay" role="status" aria-live="polite" class="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-secondary/95 text-on-secondary p-6 text-center">
+              <p id="loading-label" class="font-title font-bold text-base m-0">Cargando Río Limpio Adventure... 0%</p>
+              <div class="w-full max-w-sm h-3.5 bg-on-secondary/20 rounded-full overflow-hidden border border-secondary-container/40" aria-hidden="true">
+                <div id="unity-progress-bar-full" class="h-full w-0 bg-green-400 transition-all duration-150"></div>
+              </div>
+              <p class="text-sm text-secondary-container m-0">La primera carga puede tardar unos segundos.</p>
+            </div>
+          </div>
+
+          <div id="unity-warning" role="alert" aria-live="assertive" class="max-w-[960px] w-full mx-auto"></div>
+
+          <div class="max-w-[960px] w-full mx-auto flex flex-wrap items-center justify-between gap-3 pt-1">
+            <p class="text-sm text-secondary-container m-0">
+              Atajos: <kbd class="font-mono text-xs px-1.5 py-0.5 rounded bg-surface-card text-secondary">1</kbd>–<kbd class="font-mono text-xs px-1.5 py-0.5 rounded bg-surface-card text-secondary">4</kbd> canecas ·
+              <kbd class="font-mono text-xs px-1.5 py-0.5 rounded bg-surface-card text-secondary">M</kbd> audio ·
+              <kbd class="font-mono text-xs px-1.5 py-0.5 rounded bg-surface-card text-secondary">ESC</kbd> menú
+            </p>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" id="focus-game-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded bg-surface-card/10 hover:bg-surface-card/20 text-on-secondary border border-secondary-container/50 font-label font-semibold text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-on-secondary">
+                <span class="material-symbols-outlined text-base" aria-hidden="true">keyboard</span>
+                <span>Enfocar teclado</span>
+              </button>
+              <button type="button" id="fullscreen-btn" disabled class="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-primary hover:bg-tertiary disabled:opacity-50 disabled:cursor-not-allowed text-on-primary font-label font-semibold text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-on-secondary">
+                <span class="material-symbols-outlined text-base" aria-hidden="true">fullscreen</span>
+                <span id="fullscreen-label">Pantalla completa</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <section id="controles-accesibles" aria-labelledby="controls-heading" class="bg-surface-card border border-outline rounded-2xl p-6 md:p-8 flex flex-col gap-5">
+          <h2 id="controls-heading" class="font-headline font-bold text-2xl text-secondary">
+            Controles y opciones de accesibilidad (WCAG 2.2 / DUA)
+          </h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="bg-surface border border-outline rounded-xl p-5 flex flex-col gap-2">
+              <h3 class="font-title font-bold text-base text-secondary">Formas de clasificar</h3>
+              <ul class="list-disc pl-5 text-sm text-on-surface-muted space-y-2">
+                <li><strong class="text-secondary">Teclado completo (WCAG 2.1.1):</strong> presiona <kbd class="font-mono text-xs px-1.5 py-0.5 rounded bg-secondary text-on-secondary">1</kbd>, <kbd class="font-mono text-xs px-1.5 py-0.5 rounded bg-secondary text-on-secondary">2</kbd>, <kbd class="font-mono text-xs px-1.5 py-0.5 rounded bg-secondary text-on-secondary">3</kbd> o <kbd class="font-mono text-xs px-1.5 py-0.5 rounded bg-secondary text-on-secondary">4</kbd> para enviar el residuo a su caneca.</li>
+                <li><strong class="text-secondary">Clic directo (sin arrastre):</strong> haz clic directamente sobre la caneca correspondiente.</li>
+                <li><strong class="text-secondary">Arrastrar y soltar:</strong> arrastra la tarjeta del residuo hacia la caneca elegida.</li>
+              </ul>
+            </div>
+            <div class="bg-surface border border-outline rounded-xl p-5 flex flex-col gap-2">
+              <h3 class="font-title font-bold text-base text-secondary">Navegación y apoyo sensorial</h3>
+              <ul class="list-disc pl-5 text-sm text-on-surface-muted space-y-2">
+                <li><strong class="text-secondary">Silenciar audio (WCAG 1.4.2):</strong> presiona <kbd class="font-mono text-xs px-1.5 py-0.5 rounded bg-secondary text-on-secondary">M</kbd> o usa el botón <strong class="text-secondary">AUDIO [M]</strong>.</li>
+                <li><strong class="text-secondary">Botones en pantalla:</strong> cambia de modo, reinicia o vuelve al menú con clic o con <kbd class="font-mono text-xs px-1.5 py-0.5 rounded bg-secondary text-on-secondary">R</kbd> / <kbd class="font-mono text-xs px-1.5 py-0.5 rounded bg-secondary text-on-secondary">ESC</kbd>.</li>
+                <li><strong class="text-secondary">Soporte para daltonismo (WCAG 1.4.1):</strong> cada caneca combina color, número, ícono y textura geométrica.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section id="guia-colores" aria-labelledby="bins-heading" class="bg-warm-sand border border-outline rounded-2xl p-6 md:p-8 flex flex-col gap-5">
+          <div>
+            <h2 id="bins-heading" class="font-headline font-bold text-2xl text-secondary">
+              Guía de referencia: Resolución 2184 de 2019 (Colombia)
+            </h2>
+            <p class="text-sm text-on-surface-muted mt-1">
+              Tabla textual accesible compatible con lectores de pantalla (VoiceOver y NVDA).
+            </p>
+          </div>
+          <div class="w-full overflow-x-auto bg-surface-card border border-outline rounded-xl">
+            <table class="w-full text-left border-collapse">
+              <caption class="sr-only">Canecas oficiales y ejemplos de residuos en Río Limpio Adventure</caption>
+              <thead>
+                <tr class="bg-secondary text-on-secondary">
+                  <th scope="col" class="px-5 py-3 text-xs font-semibold uppercase tracking-wider">Tecla y Caneca</th>
+                  <th scope="col" class="px-5 py-3 text-xs font-semibold uppercase tracking-wider">Patrón e ícono</th>
+                  <th scope="col" class="px-5 py-3 text-xs font-semibold uppercase tracking-wider">Categoría</th>
+                  <th scope="col" class="px-5 py-3 text-xs font-semibold uppercase tracking-wider">Ejemplos en el juego</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-outline text-sm">
+                <tr>
+                  <th scope="row" class="px-5 py-3.5"><span class="inline-block font-mono font-bold text-xs px-2.5 py-1 rounded bg-bin-white text-secondary border-2 border-secondary">[1] Blanca</span></th>
+                  <td class="px-5 py-3.5 text-on-surface-muted">Franjas diagonales + botella</td>
+                  <td class="px-5 py-3.5 font-semibold text-secondary">Aprovechables limpios</td>
+                  <td class="px-5 py-3.5 text-on-surface-muted">Botella PET limpia, cartón seco, papel de archivo, Tetra Pak escurrido, lata de aluminio.</td>
+                </tr>
+                <tr>
+                  <th scope="row" class="px-5 py-3.5"><span class="inline-block font-mono font-bold text-xs px-2.5 py-1 rounded bg-bin-green text-on-primary">[2] Verde</span></th>
+                  <td class="px-5 py-3.5 text-on-surface-muted">Puntos blancos + hoja</td>
+                  <td class="px-5 py-3.5 font-semibold text-secondary">Orgánicos aprovechables</td>
+                  <td class="px-5 py-3.5 text-on-surface-muted">Cáscara de banano, restos de manzana, cítricos, hojas de poda, bolsita de té usada.</td>
+                </tr>
+                <tr>
+                  <th scope="row" class="px-5 py-3.5"><span class="inline-block font-mono font-bold text-xs px-2.5 py-1 rounded bg-bin-black text-on-primary">[3] Negra</span></th>
+                  <td class="px-5 py-3.5 text-on-surface-muted">Líneas horizontales + X</td>
+                  <td class="px-5 py-3.5 font-semibold text-secondary">No aprovechables</td>
+                  <td class="px-5 py-3.5 text-on-surface-muted">Servilleta con grasa, paquete metalizado, caja de pizza engrasada, vaso encerado, recibo térmico.</td>
+                </tr>
+                <tr>
+                  <th scope="row" class="px-5 py-3.5"><span class="inline-block font-mono font-bold text-xs px-2.5 py-1 rounded bg-bin-red text-on-primary">[4] Roja</span></th>
+                  <td class="px-5 py-3.5 text-on-surface-muted">Patrón ajedrez + alerta</td>
+                  <td class="px-5 py-3.5 font-semibold text-secondary">Peligrosos y especiales</td>
+                  <td class="px-5 py-3.5 text-on-surface-muted">Pilas AA/AAA, bombillo ahorrador, medicamentos vencidos, celular/RAEE, lata de aerosol.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+      </div>
+    </main>
+
+    <footer class="bg-secondary text-on-secondary py-8 mt-auto">
+      <div class="max-w-7xl mx-auto px-6 lg:px-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div>
+          <p class="font-title font-bold text-base">UNAD — Escuela de Ciencias Básicas, Tecnología e Ingeniería (ECBTI)</p>
+          <p class="text-sm text-secondary-container">Programación para Videojuegos (213027A) · Grupo 213027_3 · Pixel-Dev-Squad · 2026</p>
+        </div>
+        <div class="flex flex-wrap gap-3">
+          <a href="../index.html" class="px-4 py-2 rounded border border-secondary-container text-sm font-semibold hover:bg-tertiary">Volver al E-Portafolio</a>
+          <a href="https://github.com/andresgongon/Pixel-Dev-Squad" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded bg-primary text-sm font-semibold hover:bg-tertiary">Repositorio GitHub</a>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      var canvasFrame = document.querySelector("#canvas-frame");
+      var canvas = document.querySelector("#unity-canvas");
+      var loadingOverlay = document.querySelector("#unity-loading-overlay");
+      var loadingLabel = document.querySelector("#loading-label");
+      var progressBarFull = document.querySelector("#unity-progress-bar-full");
+      var warningBanner = document.querySelector("#unity-warning");
+      var fullscreenBtn = document.querySelector("#fullscreen-btn");
+      var fullscreenLabel = document.querySelector("#fullscreen-label");
+      var focusGameBtn = document.querySelector("#focus-game-btn");
+
+      function unityShowBanner(msg, type) {
+        var div = document.createElement("div");
+        div.textContent = msg;
+        div.className = type === "error" ? "msg-error" : "msg-warning";
+        warningBanner.appendChild(div);
+        if (type !== "error") {
+          setTimeout(function () {
+            if (div.parentNode === warningBanner) {
+              warningBanner.removeChild(div);
+            }
+          }, 5000);
+        }
+      }
+
+      focusGameBtn.addEventListener("click", function () {
+        canvas.focus();
+      });
+
+      function toggleHighResFullscreen() {
+        var fsElem = document.fullscreenElement || document.webkitFullscreenElement;
+        if (!fsElem) {
+          if (canvasFrame.requestFullscreen) {
+            canvasFrame.requestFullscreen();
+          } else if (canvasFrame.webkitRequestFullscreen) {
+            canvasFrame.webkitRequestFullscreen();
+          }
+        } else {
+          if (document.exitFullscreen) {
+            document.exitFullscreen();
+          } else if (document.webkitExitFullscreen) {
+            document.webkitExitFullscreen();
+          }
+        }
+      }
+
+      function syncFullscreenButton() {
+        var isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+        fullscreenLabel.textContent = isFs ? "Salir de pantalla completa" : "Pantalla completa";
+        canvas.style.imageRendering = "auto";
+        if (isFs) {
+          canvas.focus();
+        }
+        setTimeout(function () {
+          window.dispatchEvent(new Event("resize"));
+        }, 80);
+      }
+
+      document.addEventListener("fullscreenchange", syncFullscreenButton);
+      document.addEventListener("webkitfullscreenchange", syncFullscreenButton);
+
+      var buildUrl = "Build";
+      var loaderUrl = buildUrl + "/rio-limpio.loader.js";
+      var config = {
+        arguments: [],
+        dataUrl: buildUrl + "/rio-limpio.data",
+        frameworkUrl: buildUrl + "/rio-limpio.framework.js",
+        codeUrl: buildUrl + "/rio-limpio.wasm",
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: "Pixel-Dev-Squad",
+        productName: "Rio Limpio Adventure",
+        productVersion: "3.0",
+        matchWebGLToCanvasSize: true,
+        devicePixelRatio: Math.max(window.devicePixelRatio || 1, 2),
+        showBanner: unityShowBanner
+      };
+
+      var script = document.createElement("script");
+      script.src = loaderUrl;
+      script.onload = function () {
+        createUnityInstance(canvas, config, function (progress) {
+          var pct = Math.round(progress * 100);
+          progressBarFull.style.width = pct + "%";
+          loadingLabel.textContent = "Cargando Río Limpio Adventure... " + pct + "%";
+        }).then(function () {
+          loadingOverlay.style.display = "none";
+          fullscreenBtn.disabled = false;
+          fullscreenBtn.addEventListener("click", toggleHighResFullscreen);
+          canvas.focus();
+        }).catch(function (message) {
+          loadingLabel.textContent = "No fue posible cargar el juego en este navegador.";
+          unityShowBanner("Error al iniciar WebGL: " + message, "error");
+        });
+      };
+      script.onerror = function () {
+        loadingLabel.textContent = "No se encontró el cargador WebGL.";
+        unityShowBanner("Verifica que la carpeta Build/ esté publicada correctamente.", "error");
+      };
+      document.body.appendChild(script);
+    })();
+  </script>
+</body>
+</html>

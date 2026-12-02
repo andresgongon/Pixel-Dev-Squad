@@ -4,6 +4,9 @@
 EditorBuildSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 2
-  m_Scenes: []
+  m_Scenes:
+  - enabled: 1
+    path: Assets/Scenes/MainGameScene.unity
+    guid: e2b7ff57555004b9cb88712087a62d4c
   m_configObjects: {}
   m_UseUCBPForAssetBundles: 0

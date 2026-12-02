@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace RioLimpio
 {
-    // Lead Programmer: Germán Andrés González (Andrés) - Rol 1
+    // Lead Programmer: Germán Andrés González (Andrés) - Role 1
     // Arcade Speed-Scoring Manager, Dynamic Hall of Fame Leaderboard, Keyboard Name Entry, and Colombian Resolution 2184 rules.
     public class GameManager : MonoBehaviour
     {
@@ -13,7 +13,7 @@ namespace RioLimpio
         private const string HALL_OF_FAME_KEY = "Arcade_HallOfFame_Json";
 
         [Header("Level Configuration")]
-        public int totalWasteTarget = 12;
+        public int totalWasteTarget = 20;
         public int maxEcosystemLives = 3;
         public int basePointsPerItem = 100;
         public int penaltyPointsPerError = 150;
@@ -54,6 +54,7 @@ namespace RioLimpio
 
         private int plasticRecoveredCount = 0;
         private int organicRecoveredCount = 0;
+        private bool hasAnnouncedMidpoint = false;
         private List<int> shuffledIndices = new List<int>();
         private int shufflePointer = 0;
         private WasteInspectionMachine inspectionMachine;
@@ -89,6 +90,7 @@ namespace RioLimpio
 
             if (uiManager != null)
             {
+                uiManager.UpdateProgressHUD(0, totalWasteTarget);
                 uiManager.ShowStartMissionPanel(currentPlayerName, isTimeAttackMode, false);
             }
         }
@@ -132,12 +134,7 @@ namespace RioLimpio
 
                 if (Input.GetKeyDown(KeyCode.Tab))
                 {
-                    isTimeAttackMode = !isTimeAttackMode;
-                    if (AudioManager.Instance != null)
-                    {
-                        AudioManager.Instance.PlaySelectSound();
-                    }
-                    StartNewGame();
+                    ToggleGameModeAndRestart();
                     return;
                 }
 
@@ -185,15 +182,7 @@ namespace RioLimpio
         {
             if (Input.GetKeyDown(KeyCode.Tab))
             {
-                isTimeAttackMode = !isTimeAttackMode;
-                if (AudioManager.Instance != null)
-                {
-                    AudioManager.Instance.PlaySelectSound();
-                }
-                if (uiManager != null)
-                {
-                    uiManager.RefreshStartMissionPanel(currentPlayerName, isTimeAttackMode, false);
-                }
+                ToggleGameModeFromStartScreen();
                 return;
             }
 
@@ -224,9 +213,43 @@ namespace RioLimpio
             }
         }
 
+        // Switches between Educational (Free) mode and Time-Attack (Challenge) mode on the start screen
+        public void ToggleGameModeFromStartScreen()
+        {
+            if (!isWaitingAtStartScreen) return;
+
+            isTimeAttackMode = !isTimeAttackMode;
+            if (AudioManager.Instance != null)
+            {
+                AudioManager.Instance.EnsureBackgroundMusicPlaying();
+                AudioManager.Instance.PlaySelectSound();
+            }
+            if (uiManager != null)
+            {
+                uiManager.RefreshStartMissionPanel(currentPlayerName, isTimeAttackMode, false);
+            }
+        }
+
+        // Switches game mode from the end screen and immediately starts a fresh session
+        public void ToggleGameModeAndRestart()
+        {
+            isTimeAttackMode = !isTimeAttackMode;
+            if (AudioManager.Instance != null)
+            {
+                AudioManager.Instance.EnsureBackgroundMusicPlaying();
+                AudioManager.Instance.PlaySelectSound();
+            }
+            StartNewGame();
+        }
+
         // Confirms player name (mandatory non-empty) and launches the active recycling session
         public void OnStartMissionConfirmed()
         {
+            if (AudioManager.Instance != null)
+            {
+                AudioManager.Instance.EnsureBackgroundMusicPlaying();
+            }
+
             currentPlayerName = currentPlayerName.Trim();
             if (string.IsNullOrWhiteSpace(currentPlayerName))
             {
@@ -434,9 +457,16 @@ namespace RioLimpio
             currentStreak = 0;
             plasticRecoveredCount = 0;
             organicRecoveredCount = 0;
+            hasAnnouncedMidpoint = false;
             isSessionEnded = false;
             isEditingName = false;
             isGameActive = true;
+
+            if (AudioManager.Instance != null)
+            {
+                AudioManager.Instance.EnsureBackgroundMusicPlaying();
+                AudioManager.Instance.UpdateMusicByRiverProgress(0f);
+            }
 
             if (wasteCatalog != null && wasteCatalog.Count > 0)
             {
@@ -456,10 +486,7 @@ namespace RioLimpio
 
             if (uiManager != null)
             {
-                if (uiManager.endGamePanel != null)
-                {
-                    uiManager.endGamePanel.SetActive(false);
-                }
+                uiManager.HideEndGamePanel();
 
                 uiManager.UpdateProgressHUD(currentClassifiedCount, totalWasteTarget);
                 uiManager.UpdateScoreHUD(currentScore, currentStreak);
@@ -646,7 +673,13 @@ namespace RioLimpio
                 Vector2 popupPos = selectedBin != null ? selectedBin.GetCanvasPosition() : wasteSpawnPosition;
                 uiManager.ShowFloatingScoreVFX(popupText, true, popupPos);
 
-                if (isTimeAttackMode)
+                bool reachedMidpointNow = !hasAnnouncedMidpoint && totalWasteTarget >= 4 && currentClassifiedCount >= (totalWasteTarget / 2) && currentClassifiedCount < totalWasteTarget;
+                if (reachedMidpointNow)
+                {
+                    hasAnnouncedMidpoint = true;
+                    uiManager.ShowFeedbackBubble("🌊 ¡MITAD DEL RECORRIDO (50%)! El río ya empieza a recuperarse ✨", true, 3.0f);
+                }
+                else if (isTimeAttackMode)
                 {
                     string bonusDetail = speedBonus > 100 ? "¡Súper Veloz!" : "¡A tiempo!";
                     if (!string.IsNullOrEmpty(streakTag))
@@ -709,7 +742,8 @@ namespace RioLimpio
                 selectedBin.PlayErrorShake();
             }
 
-            if (AudioManager.Instance != null)
+            bool isDefeatNow = isTimeAttackMode && currentLives <= 0;
+            if (AudioManager.Instance != null && !isDefeatNow)
             {
                 AudioManager.Instance.PlayErrorSound();
             }
@@ -724,11 +758,14 @@ namespace RioLimpio
                 string penaltyTag = isTimeAttackMode ? $"-{penaltyPointsPerError} PTS ✖" : "-25 PTS ✖";
                 uiManager.ShowFloatingScoreVFX(penaltyTag, false, popupPos);
 
-                string penaltyMsg = isTimeAttackMode ? $"¡-{penaltyPointsPerError} PTS! (Error de caneca) ✖\n" : "¡Cuidado! ";
-                uiManager.ShowFeedbackBubble($"{penaltyMsg}{item.pedagogicalHint}", false, 4.0f);
+                if (!isDefeatNow)
+                {
+                    string penaltyMsg = isTimeAttackMode ? $"¡-{penaltyPointsPerError} PTS! (Error de caneca) ✖\n" : "¡Cuidado! ";
+                    uiManager.ShowFeedbackBubble($"{penaltyMsg}{item.pedagogicalHint}", false, 4.0f);
+                }
             }
 
-            if (isTimeAttackMode && currentLives <= 0)
+            if (isDefeatNow)
             {
                 EndSession(false);
             }
@@ -752,7 +789,8 @@ namespace RioLimpio
                 shuffledIndices.Add(shuffledIndices[shufflePointer - 1]);
             }
 
-            if (AudioManager.Instance != null)
+            bool isDefeatNow = currentLives <= 0;
+            if (AudioManager.Instance != null && !isDefeatNow)
             {
                 AudioManager.Instance.PlayErrorSound();
             }
@@ -763,10 +801,13 @@ namespace RioLimpio
                 uiManager.UpdateScoreHUD(currentScore, currentStreak);
                 uiManager.SetGuardianReaction(false);
                 uiManager.ShowFloatingScoreVFX($"-{penaltyPointsPerError} PTS ⏱", false, wasteSpawnPosition + new Vector2(0f, 30f));
-                uiManager.ShowFeedbackBubble($"¡-{penaltyPointsPerError} PTS! (Tiempo agotado) ⏱\n¡Debes clasificar más rápido para sumar puntos!", false, 3.5f);
+                if (!isDefeatNow)
+                {
+                    uiManager.ShowFeedbackBubble($"¡-{penaltyPointsPerError} PTS! (Tiempo agotado) ⏱\n¡Debes clasificar más rápido para sumar puntos!", false, 3.5f);
+                }
             }
 
-            if (currentLives <= 0)
+            if (isDefeatNow)
             {
                 EndSession(false);
             }
@@ -843,10 +884,17 @@ namespace RioLimpio
             isGameActive = false;
             isSessionEnded = true;
             lastVictory = victory;
-            // Play the final victory sound when all waste items are classified.
-            if (victory && AudioManager.Instance != null)
+            // Play distinct audio cues for Victory vs Defeat end-of-game states.
+            if (AudioManager.Instance != null)
             {
-                AudioManager.Instance.PlayVictorySound();
+                if (victory)
+                {
+                    AudioManager.Instance.PlayVictorySound();
+                }
+                else
+                {
+                    AudioManager.Instance.PlayDefeatSound();
+                }
             }
 
             if (inspectionMachine != null)

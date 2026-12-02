@@ -19,6 +19,7 @@ namespace RioLimpio
         public AudioClip selectClickClip;
         public AudioClip timeWarningClip;
         public AudioClip victoryClip;
+        public AudioClip defeatClip;
 
         [Header("Volume Settings")]
         [Range(0f, 1f)] public float musicVolume = 0.35f;
@@ -70,6 +71,17 @@ namespace RioLimpio
         }
 
         public void PlayBackgroundMusic()
+        {
+            if (musicSource != null && backgroundMusic != null && !musicSource.isPlaying)
+            {
+                musicSource.clip = backgroundMusic;
+                musicSource.volume = isMuted ? 0f : musicVolume;
+                musicSource.Play();
+            }
+        }
+
+        // Ensures WebGL browsers start background music after the first user interaction.
+        public void EnsureBackgroundMusicPlaying()
         {
             if (musicSource != null && backgroundMusic != null && !musicSource.isPlaying)
             {
@@ -136,6 +148,23 @@ namespace RioLimpio
             if (!isMuted && sfxSource != null && victoryClip != null)
             {
                 sfxSource.PlayOneShot(victoryClip, Mathf.Clamp(sfxVolume * 1.5f, 0.5f, 1.5f));
+            }
+        }
+
+        // Plays a distinct defeat cue when ecosystem lives reach zero in Challenge mode.
+        public void PlayDefeatSound()
+        {
+            if (isMuted) return;
+
+            if (sfxSource != null && defeatClip != null)
+            {
+                sfxSource.PlayOneShot(defeatClip, Mathf.Clamp(sfxVolume * 1.5f, 0.5f, 1.5f));
+            }
+            else if (comboSource != null && errorWaterDropClip != null)
+            {
+                // Low-pitched fallback cue until a dedicated defeat clip is assigned.
+                comboSource.pitch = 0.68f;
+                comboSource.PlayOneShot(errorWaterDropClip, Mathf.Clamp(sfxVolume * 1.25f, 0.5f, 1.25f));
             }
         }
 

@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Río Limpio Adventure: Misión Reciclaje — E-Portafolio | Pixel-Dev-Squad · UNAD</title>
+  <meta name="description" content="E-Portafolio académico del videojuego educativo 2D Río Limpio Adventure: Misión Reciclaje, desarrollado en Unity 6 LTS por el equipo Pixel-Dev-Squad (UNAD, Grupo 213027_3).">
+  <link rel="shortcut icon" href="play/TemplateData/favicon.ico">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'primary': '#166534',
+            'on-primary': '#FFFFFF',
+            'primary-container': '#EAF4E7',
+            'on-primary-container': '#003918',
+            'secondary': '#12344D',
+            'on-secondary': '#FFFFFF',
+            'secondary-container': '#E7F2FF',
+            'on-secondary-container': '#11334C',
+            'tertiary': '#0E7490',
+            'on-tertiary': '#FFFFFF',
+            'tertiary-container': '#DEF4FF',
+            'on-tertiary-container': '#003544',
+            'surface': '#F7FAF8',
+            'on-surface': '#12344D',
+            'surface-card': '#FFFFFF',
+            'on-surface-card': '#12344D',
+            'on-surface-muted': '#434846',
+            'warm-sand': '#FEF9EC',
+            'on-warm-sand': '#12344D',
+            'outline': '#D8E3DC',
+            'outline-strong': '#707A6F',
+            'bin-white': '#FFFFFF',
+            'on-bin-white': '#12344D',
+            'bin-green': '#166534',
+            'on-bin-green': '#FFFFFF',
+            'bin-black': '#181C1C',
+            'on-bin-black': '#FFFFFF',
+            'bin-red': '#93000A',
+            'on-bin-red': '#FFFFFF',
+            'error-surface': '#FFEDEA',
+            'on-error-surface': '#690005',
+          },
+          borderRadius: {
+            'sm': '6px',
+            'DEFAULT': '8px',
+            'md': '12px',
+            'lg': '16px',
+            'xl': '24px',
+            'full': '9999px',
+          },
+          spacing: {
+            'xs': '4px',
+            'sm': '8px',
+            'md': '16px',
+            'lg': '24px',
+            'xl': '32px',
+            '2xl': '48px',
+            '3xl': '72px',
+            'section': '88px',
+          },
+          fontFamily: {
+            'display': ['"Mulish"', 'sans-serif'],
+            'headline': ['"Mulish"', 'sans-serif'],
+            'title': ['"Mulish"', 'sans-serif'],
+            'body': ['"Instrument Sans"', 'sans-serif'],
+            'label': ['"Instrument Sans"', 'sans-serif'],
+            'mono': ['"Spline Sans Mono"', 'monospace'],
+          },
+          fontSize: {
+            'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.5px', fontWeight: '800' }],
+            'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '800' }],
+            'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.25px', fontWeight: '700' }],
+            'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.2px', fontWeight: '700' }],
+            'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.1px', fontWeight: '700' }],
+            'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+            'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+            'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+            'body-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+            'body-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+            'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+            'label-sm': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '600' }],
+            'mono-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+          },
+          transitionDuration: {
+            'state-change': '150ms',
+            'surface-enter': '240ms',
+          },
+          transitionTimingFunction: {
+            'state-change': 'ease-out',
+            'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Mulish:wght@600;700;800&amp;family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+  <div class="min-h-screen flex flex-col">
+
+    <a href="#contenido-principal" class="sr-only focus:not-sr-only focus:absolute focus:top-md focus:left-md focus:z-50 focus:px-md focus:py-sm focus:bg-secondary focus:text-on-secondary focus:rounded font-label text-label-sm">
+      Saltar al contenido principal
+    </a>
+
+    <!-- 1. Barra de navegación superior -->
+    <header class="sticky top-0 z-40 bg-surface-card border-b border-outline">
+      <div class="max-w-7xl mx-auto px-lg lg:px-xl py-md flex items-center justify-between gap-md">
+        <a href="#inicio" class="flex items-center gap-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary rounded">
+          <img src="assets/logo_rio_limpio.png" alt="Logo de Río Limpio Adventure" class="w-11 h-11 rounded-md object-contain bg-surface p-xs border border-outline shrink-0">
+          <div class="flex flex-col">
+            <span class="font-title text-title-md text-secondary leading-tight">Río Limpio Adventure</span>
+            <span class="font-body text-body-sm text-on-surface-muted leading-tight">Pixel-Dev-Squad · UNAD</span>
+          </div>
+        </a>
+
+        <nav aria-label="Navegación principal" class="hidden lg:flex items-center gap-lg">
+          <a href="#proyecto" class="font-label text-label-lg text-on-surface-muted hover:text-secondary transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary rounded px-xs py-xs">Proyecto</a>
+          <a href="#evolucion" class="font-label text-label-lg text-on-surface-muted hover:text-secondary transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary rounded px-xs py-xs">Evolución</a>
+          <a href="#equipo" class="font-label text-label-lg text-on-surface-muted hover:text-secondary transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary rounded px-xs py-xs">Equipo</a>
+          <a href="#accesibilidad" class="font-label text-label-lg text-on-surface-muted hover:text-secondary transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary rounded px-xs py-xs">Accesibilidad</a>
+          <a href="#pruebas" class="font-label text-label-lg text-on-surface-muted hover:text-secondary transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary rounded px-xs py-xs">Pruebas</a>
+          <a href="#reflexiones" class="font-label text-label-lg text-on-surface-muted hover:text-secondary transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary rounded px-xs py-xs">Reflexiones</a>
+        </nav>
+
+        <div class="flex items-center gap-sm">
+          <a href="play/index.html" class="hidden sm:inline-flex items-center justify-center gap-xs px-lg py-sm rounded bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary focus-visible:ring-offset-2">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">play_arrow</span>
+            <span>Jugar ahora (WebGL)</span>
+          </a>
+
+          <button id="mobile-menu-btn" type="button" aria-label="Abrir menú de navegación" aria-expanded="false" aria-controls="mobile-menu" class="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded bg-surface-card text-secondary border border-outline transition-colors duration-state-change hover:bg-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>
+          </button>
+        </div>
+      </div>
+
+      <nav id="mobile-menu" aria-label="Navegación móvil" class="hidden lg:hidden border-t border-outline bg-surface-card px-lg py-md">
+        <div class="flex flex-col gap-sm">
+          <a href="#proyecto" class="font-label text-label-lg text-secondary py-xs">Proyecto</a>
+          <a href="#evolucion" class="font-label text-label-lg text-secondary py-xs">Evolución</a>
+          <a href="#equipo" class="font-label text-label-lg text-secondary py-xs">Equipo</a>
+          <a href="#accesibilidad" class="font-label text-label-lg text-secondary py-xs">Accesibilidad</a>
+          <a href="#pruebas" class="font-label text-label-lg text-secondary py-xs">Pruebas</a>
+          <a href="#reflexiones" class="font-label text-label-lg text-secondary py-xs">Reflexiones</a>
+          <a href="play/index.html" class="mt-xs inline-flex items-center justify-center gap-sm px-lg py-sm rounded bg-primary text-on-primary font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">play_arrow</span>
+            <span>Jugar ahora (WebGL)</span>
+          </a>
+        </div>
+      </nav>
+    </header>
+
+    <main id="contenido-principal" class="flex-1">
+
+      <!-- 2. Hero principal -->
+      <section id="inicio" class="py-2xl lg:py-section bg-surface border-b border-outline">
+        <div class="max-w-7xl mx-auto px-lg lg:px-xl grid grid-cols-1 lg:grid-cols-12 gap-xl items-center">
+          <div class="lg:col-span-6 flex flex-col items-start gap-lg">
+            <div class="inline-flex items-center gap-sm px-md py-xs rounded bg-primary-container text-on-primary-container border border-outline font-label text-label-sm">
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">water_drop</span>
+              <span>Videojuego Educativo 2D · Unity 6 LTS · Evaluación Final</span>
+            </div>
+
+            <h1 class="font-display text-display-lg-mobile md:text-display-lg text-secondary text-balance">
+              Río Limpio Adventure: Misión Reciclaje
+            </h1>
+
+            <p class="font-body text-body-lg text-on-surface-muted max-w-prose text-pretty">
+              Videojuego educativo en 2D desarrollado por el grupo <strong>213027_3 (UNAD)</strong> que enseña a separar residuos en la fuente bajo la <strong class="font-semibold text-secondary">Resolución 2184 de 2019</strong> en Colombia para proteger nuestras fuentes hídricas, integrando Modo Libre, Modo Reto y accesibilidad WCAG 2.2 AA / DUA.
+            </p>
+
+            <div class="flex flex-wrap items-center gap-sm pt-xs">
+              <a href="play/index.html" class="inline-flex items-center justify-center gap-xs px-lg py-md rounded bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary focus-visible:ring-offset-2">
+                <span class="material-symbols-outlined text-title-lg" aria-hidden="true">sports_esports</span>
+                <span>Jugar en navegador (WebGL)</span>
+              </a>
+
+              <a href="https://github.com/andresgongon/Pixel-Dev-Squad" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-xs px-lg py-md rounded bg-secondary text-on-secondary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-tertiary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+                <span class="material-symbols-outlined text-title-lg" aria-hidden="true">code</span>
+                <span>Ver repositorio en GitHub</span>
+              </a>
+
+              <button type="button" disabled aria-disabled="true" class="inline-flex items-center justify-center gap-xs px-lg py-md rounded bg-surface-card text-on-surface-muted border border-outline font-label text-label-lg cursor-not-allowed">
+                <span class="material-symbols-outlined text-title-lg" aria-hidden="true">smart_display</span>
+                <span>Video final (próximamente)</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Marco visual con logo y captura real de Unity -->
+          <div class="lg:col-span-6">
+            <div class="bg-secondary text-on-secondary rounded-lg p-lg flex flex-col gap-md">
+              <div class="flex items-center justify-between gap-md">
+                <div class="flex items-center gap-sm">
+                  <img src="assets/logo_rio_limpio.png" alt="Logo oficial de Río Limpio Adventure" class="w-12 h-12 rounded-md object-contain bg-surface-card p-xs border border-outline shrink-0">
+                  <div>
+                    <p class="font-title text-title-md text-on-secondary">Estación de Reciclaje Andina</p>
+                    <p class="font-body text-body-sm text-secondary-container">Captura real · Build WebGL v3.0</p>
+                  </div>
+                </div>
+                <span class="font-mono text-mono-sm px-sm py-xs rounded bg-tertiary text-on-tertiary">Unity 6 LTS</span>
+              </div>
+
+              <div class="overflow-hidden rounded-md border border-outline bg-surface-card">
+                <img src="assets/gameplay_station.jpg" alt="Captura real del videojuego Río Limpio Adventure mostrando a la guardiana ambiental, la caja de pizza con grasa por clasificar, el río andino y las cuatro canecas oficiales: blanca, verde, negra y roja" class="w-full aspect-video object-cover">
+              </div>
+
+              <div class="grid grid-cols-3 gap-sm pt-xs border-t border-tertiary text-center">
+                <div class="flex flex-col">
+                  <span class="font-title text-title-lg text-on-secondary tabular-nums">20</span>
+                  <span class="font-body text-body-sm text-secondary-container">Residuos JSON</span>
+                </div>
+                <div class="flex flex-col border-l border-r border-tertiary">
+                  <span class="font-title text-title-lg text-on-secondary tabular-nums">4</span>
+                  <span class="font-body text-body-sm text-secondary-container">Canecas Res. 2184</span>
+                </div>
+                <div class="flex flex-col">
+                  <span class="font-title text-title-lg text-on-secondary tabular-nums">AA</span>
+                  <span class="font-body text-body-sm text-secondary-container">WCAG 2.2 / DUA</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Sobre el videojuego y mecánicas clave -->
+      <section id="proyecto" class="py-2xl lg:py-section bg-surface-card border-b border-outline">
+        <div class="max-w-7xl mx-auto px-lg lg:px-xl flex flex-col gap-2xl">
+          <div class="flex flex-col gap-sm max-w-3xl">
+            <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-secondary text-balance">
+              Sobre el videojuego y mecánicas clave
+            </h2>
+            <p class="font-body text-body-lg text-on-surface-muted text-pretty">
+              Tres pilares técnicos y pedagógicos construidos en C# y Unity 6 LTS para convertir la normativa ambiental colombiana en práctica interactiva.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-lg items-stretch">
+            <!-- (a) Catálogo JSON real -->
+            <article class="h-full bg-surface border border-outline rounded-lg p-lg flex flex-col justify-between gap-md">
+              <div class="flex flex-col gap-sm">
+                <div class="flex items-center justify-between">
+                  <span class="font-mono text-mono-sm text-tertiary">Mecánica A</span>
+                  <span class="material-symbols-outlined text-headline-md text-primary" aria-hidden="true">data_object</span>
+                </div>
+                <h3 class="font-title text-title-md text-secondary">Catálogo de 20 residuos en JSON</h3>
+                <p class="font-body text-body-md text-on-surface-muted text-pretty">
+                  Cargado dinámicamente desde <code class="font-mono text-mono-sm">waste_catalog.json</code>, incluyendo residuos ambiguos cotidianos (caja de pizza con grasa, vaso encerado, Tetra Pak, pilas) con explicación pedagógica inmediata.
+                </p>
+              </div>
+              <pre class="bg-secondary text-on-secondary rounded-md p-md font-mono text-mono-sm overflow-x-auto"><code>{
+  "itemId": "servilleta_usada",
+  "displayName": "Servilleta Usada con Grasa",
+  "categoryIndex": 2,
+  "isTrapItem": true
+}</code></pre>
+            </article>
+
+            <!-- (b) Dos modos de juego -->
+            <article class="h-full bg-surface border border-outline rounded-lg p-lg flex flex-col justify-between gap-md">
+              <div class="flex flex-col gap-sm">
+                <div class="flex items-center justify-between">
+                  <span class="font-mono text-mono-sm text-tertiary">Mecánica B</span>
+                  <span class="material-symbols-outlined text-headline-md text-tertiary" aria-hidden="true">sports_score</span>
+                </div>
+                <h3 class="font-title text-title-md text-secondary">Dos modos de juego independientes</h3>
+                <p class="font-body text-body-md text-on-surface-muted text-pretty">
+                  Permiten aprender primero sin presión temporal (criterio DUA) y luego competir por velocidad y precisión en modo contrarreloj.
+                </p>
+              </div>
+              <div class="grid grid-cols-2 gap-sm">
+                <div class="bg-primary-container text-on-primary-container rounded-md p-md flex flex-col gap-xs">
+                  <span class="font-title text-title-md">Modo Libre</span>
+                  <span class="font-body text-body-sm">Sin reloj ni pérdida de vidas · Certificado educativo</span>
+                </div>
+                <div class="bg-secondary-container text-on-secondary-container rounded-md p-md flex flex-col gap-xs">
+                  <span class="font-title text-title-md">Modo Reto</span>
+                  <span class="font-body text-body-sm">Contrarreloj, 3 vidas, rachas y Hall of Fame</span>
+                </div>
+              </div>
+            </article>
+
+            <!-- (c) Condiciones de cierre accesibles -->
+            <article class="h-full bg-surface border border-outline rounded-lg p-lg flex flex-col justify-between gap-md">
+              <div class="flex flex-col gap-sm">
+                <div class="flex items-center justify-between">
+                  <span class="font-mono text-mono-sm text-tertiary">Mecánica C</span>
+                  <span class="material-symbols-outlined text-headline-md text-secondary" aria-hidden="true">campaign</span>
+                </div>
+                <h3 class="font-title text-title-md text-secondary">Condiciones de cierre accesibles</h3>
+                <p class="font-body text-body-md text-on-surface-muted text-pretty">
+                  Hito visual al 50% de recuperación del río, pantallas claras de victoria y derrota con impacto en litros de agua protegidos, y botones clicables de reinicio, cambio de modo y menú.
+                </p>
+              </div>
+              <div class="bg-surface-card border border-outline rounded-md p-md flex flex-col gap-sm">
+                <div class="flex items-center justify-between font-mono text-mono-sm">
+                  <span class="text-secondary">Limpieza del río</span>
+                  <span class="text-primary font-medium tabular-nums">Hito 50%</span>
+                </div>
+                <div class="w-full h-3 bg-secondary-container rounded-full overflow-hidden" aria-hidden="true">
+                  <div class="w-1/2 h-full bg-primary rounded-full"></div>
+                </div>
+                <span class="font-body text-body-sm text-on-surface-muted">Cambio visual del río + música adaptativa + refuerzo al 50% y 100%</span>
+              </div>
+            </article>
+          </div>
+
+          <!-- Franja visual de las 4 canecas Resolución 2184 de 2019 -->
+          <div class="bg-warm-sand border border-outline rounded-lg p-lg lg:p-xl flex flex-col gap-lg">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-sm">
+              <div>
+                <h3 class="font-headline text-headline-md text-secondary">Las 4 canecas oficiales — Resolución 2184 de 2019</h3>
+                <p class="font-body text-body-sm text-on-surface-muted">Diseño accesible que combina color + número de tecla + ícono simbólico + patrón para daltonismo.</p>
+              </div>
+              <span class="font-mono text-mono-sm px-md py-xs rounded bg-surface-card text-secondary border border-outline self-start sm:self-center">Atajos [1] [2] [3] [4]</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-md items-stretch">
+              <div class="h-full bg-bin-white text-on-bin-white border-2 border-secondary rounded-md p-lg flex flex-col gap-sm">
+                <div class="flex items-center justify-between">
+                  <span class="inline-flex items-center justify-center w-9 h-9 rounded bg-secondary text-on-secondary font-mono text-mono-sm tabular-nums">[1]</span>
+                  <span class="material-symbols-outlined text-headline-md text-secondary" aria-hidden="true">recycling</span>
+                </div>
+                <h4 class="font-title text-title-md text-secondary">Blanca · Aprovechables</h4>
+                <p class="font-body text-body-sm text-on-surface-muted">Botellas plásticas limpias, cartón seco, papel, Tetra Pak escurrido y latas de aluminio. <em>(Franjas diagonales)</em></p>
+              </div>
+
+              <div class="h-full bg-bin-green text-on-bin-green rounded-md p-lg flex flex-col gap-sm">
+                <div class="flex items-center justify-between">
+                  <span class="inline-flex items-center justify-center w-9 h-9 rounded bg-surface-card text-primary font-mono text-mono-sm tabular-nums">[2]</span>
+                  <span class="material-symbols-outlined text-headline-md text-on-bin-green" aria-hidden="true">compost</span>
+                </div>
+                <h4 class="font-title text-title-md text-on-bin-green">Verde · Orgánicos</h4>
+                <p class="font-body text-body-sm text-on-bin-green">Cáscaras de fruta, restos de manzana, bolsitas de té, comida cruda y hojas de poda. <em>(Patrón de puntos)</em></p>
+              </div>
+
+              <div class="h-full bg-bin-black text-on-bin-black rounded-md p-lg flex flex-col gap-sm">
+                <div class="flex items-center justify-between">
+                  <span class="inline-flex items-center justify-center w-9 h-9 rounded bg-surface-card text-secondary font-mono text-mono-sm tabular-nums">[3]</span>
+                  <span class="material-symbols-outlined text-headline-md text-on-bin-black" aria-hidden="true">delete</span>
+                </div>
+                <h4 class="font-title text-title-md text-on-bin-black">Negra · No aprovechables</h4>
+                <p class="font-body text-body-sm text-on-bin-black">Servilletas sucias, cajas de pizza con grasa, vasos encerados, paquetes metalizados y recibos térmicos. <em>(Líneas horizontales)</em></p>
+              </div>
+
+              <div class="h-full bg-bin-red text-on-bin-red rounded-md p-lg flex flex-col gap-sm">
+                <div class="flex items-center justify-between">
+                  <span class="inline-flex items-center justify-center w-9 h-9 rounded bg-surface-card text-bin-red font-mono text-mono-sm tabular-nums">[4]</span>
+                  <span class="material-symbols-outlined text-headline-md text-on-bin-red" aria-hidden="true">warning</span>
+                </div>
+                <h4 class="font-title text-title-md text-on-bin-red">Roja · Peligrosos</h4>
+                <p class="font-body text-body-sm text-on-bin-red">Pilas AA/AAA, bombillos ahorradores, medicamentos vencidos, celulares/RAEE y aerosoles. <em>(Patrón ajedrez)</em></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Evolución del proyecto (Etapas 1 a 5) -->
+      <section id="evolucion" class="py-2xl lg:py-section bg-surface border-b border-outline">
+        <div class="max-w-7xl mx-auto px-lg lg:px-xl grid grid-cols-1 lg:grid-cols-12 gap-xl items-start">
+          <div class="lg:col-span-4 flex flex-col gap-md">
+            <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-secondary text-balance">
+              Evolución del proyecto (Etapas 1 a 5)
+            </h2>
+            <p class="font-body text-body-md text-on-surface-muted text-pretty">
+              Trazabilidad técnica y pedagógica en Unity 6 LTS (<code class="font-mono text-mono-sm">6000.3.20f1</code>) y GitHub desde la concepción ciudadana hasta la publicación accesible en WebGL.
+            </p>
+            <div class="bg-surface-card border border-outline rounded-md p-md flex items-center gap-sm">
+              <span class="material-symbols-outlined text-headline-md text-primary" aria-hidden="true">commit</span>
+              <div class="flex flex-col">
+                <span class="font-title text-title-md text-secondary">Versión en cierre: v3.0</span>
+                <span class="font-body text-body-sm text-on-surface-muted">WebGL + Ejecutable .zip + Auditoría AA</span>
+              </div>
+            </div>
+          </div>
+
+          <ol class="lg:col-span-8 flex flex-col gap-lg border-l-2 border-tertiary pl-lg lg:pl-xl">
+            <li class="bg-surface-card border border-outline rounded-md p-lg flex flex-col gap-xs">
+              <div class="flex flex-wrap items-center justify-between gap-sm">
+                <span class="font-mono text-mono-sm px-sm py-xs rounded bg-secondary-container text-on-secondary-container">Etapas 1–2</span>
+                <span class="font-body text-body-sm text-on-surface-muted">Fundamentación</span>
+              </div>
+              <h3 class="font-title text-title-lg text-secondary pt-xs">Diseño e ideación ciudadana</h3>
+              <p class="font-body text-body-md text-on-surface-muted text-pretty">
+                Definición del problema ambiental en fuentes hídricas de Colombia, público objetivo, documento de diseño (GDD), definición de roles del equipo Pixel-Dev-Squad y estructura base del repositorio en GitHub.
+              </p>
+            </li>
+
+            <li class="bg-surface-card border border-outline rounded-md p-lg flex flex-col gap-xs">
+              <div class="flex flex-wrap items-center justify-between gap-sm">
+                <span class="font-mono text-mono-sm px-sm py-xs rounded bg-secondary-container text-on-secondary-container">Etapa 3</span>
+                <span class="font-body text-body-sm text-on-surface-muted">Prototipado</span>
+              </div>
+              <h3 class="font-title text-title-lg text-secondary">Primer prototipo jugable en Unity</h3>
+              <p class="font-body text-body-md text-on-surface-muted text-pretty">
+                Implementación de la escena 2D de la estación de reciclaje, mecánicas de clasificación por arrastre, clic y teclado, escenario del río en 3 estados visuales, personaje guardiana y primeros clips de audio.
+              </p>
+            </li>
+
+            <li class="bg-surface-card border border-outline rounded-md p-lg flex flex-col gap-xs">
+              <div class="flex flex-wrap items-center justify-between gap-sm">
+                <span class="font-mono text-mono-sm px-sm py-xs rounded bg-tertiary-container text-on-tertiary-container">Etapa 4 · Tag v2.0</span>
+                <span class="font-body text-body-sm text-on-surface-muted">Integración</span>
+              </div>
+              <h3 class="font-title text-title-lg text-secondary">Resolución 2184, JSON de 20 residuos, triggers 2D, VFX y audio</h3>
+              <p class="font-body text-body-md text-on-surface-muted text-pretty">
+                Migración a las 4 canecas oficiales con texturas para daltonismo, carga dinámica de 20 residuos desde JSON, separación de Modo Libre y Modo Reto, detección mediante triggers 2D, puntajes flotantes (<code class="font-mono text-mono-sm">WastePopupVFX.cs</code>), audio dinámico y control de silencio <code class="font-mono text-mono-sm">[M]</code>.
+              </p>
+            </li>
+
+            <li class="bg-surface-card border-2 border-primary rounded-md p-lg flex flex-col gap-xs">
+              <div class="flex flex-wrap items-center justify-between gap-sm">
+                <span class="font-mono text-mono-sm px-sm py-xs rounded bg-primary text-on-primary">Etapa 5 · Versión 3.0</span>
+                <span class="font-body text-body-sm text-primary font-medium">Entrega final</span>
+              </div>
+              <h3 class="font-title text-title-lg text-secondary">Fin de juego, WebGL, ejecutable .zip, auditoría WCAG/WAVE/axe y pruebas reales</h3>
+              <p class="font-body text-body-md text-on-surface-muted text-pretty">
+                Condiciones completas de cierre (hito 50%, victoria, derrota y reinicio con botones clicables para web), publicación WebGL en GitHub Pages y ejecutable <code class="font-mono text-mono-sm">.zip</code>, auditoría con WAVE/axe/VoiceOver y validación con mínimo 3 jugadores reales.
+              </p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- 5. Equipo Pixel-Dev-Squad y roles -->
+      <section id="equipo" class="py-2xl lg:py-section bg-surface-card border-b border-outline">
+        <div class="max-w-7xl mx-auto px-lg lg:px-xl flex flex-col gap-2xl">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-lg items-stretch">
+            <div class="lg:col-span-4 bg-secondary text-on-secondary rounded-lg p-xl flex flex-col justify-between gap-lg">
+              <div class="flex flex-col gap-sm">
+                <span class="font-mono text-mono-sm text-secondary-container">Grupo 213027_3 · UNAD</span>
+                <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-secondary text-balance">
+                  Equipo Pixel-Dev-Squad
+                </h2>
+                <p class="font-body text-body-md text-secondary-container text-pretty">
+                  Cinco roles complementarios en programación C#/Unity, diseño accesible WCAG/DUA, arte 2D/VFX, audio interactivo y documentación/QA.
+                </p>
+              </div>
+              <div class="pt-md border-t border-tertiary flex items-center justify-between font-mono text-mono-sm">
+                <span>Curso 213027A</span>
+                <span>5 Integrantes</span>
+              </div>
+            </div>
+
+            <div class="lg:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-md items-stretch">
+              <article class="h-full bg-surface border border-outline rounded-md p-lg flex flex-col justify-between gap-sm">
+                <div>
+                  <h3 class="font-title text-title-md text-secondary">Germán Andrés González González</h3>
+                  <p class="font-body text-body-sm text-on-surface-muted pt-xs">Programador líder y gestión de repositorio (C#, JSON, modos, triggers 2D, WebGL y GitHub Pages).</p>
+                </div>
+                <a href="https://github.com/andresgongon" target="_blank" rel="noopener noreferrer" class="font-mono text-mono-sm text-tertiary hover:underline pt-sm border-t border-outline">@andresgongon</a>
+              </article>
+
+              <article class="h-full bg-surface border border-outline rounded-md p-lg flex flex-col justify-between gap-sm">
+                <div>
+                  <h3 class="font-title text-title-md text-secondary">Daniel Enrique Bermejo Polo</h3>
+                  <p class="font-body text-body-sm text-on-surface-muted pt-xs">Diseño UI, sprites Resolución 2184 (canecas con patrones daltónicos y 11 residuos) y accesibilidad WCAG/DUA.</p>
+                </div>
+                <a href="https://github.com/danielbermejo777-code" target="_blank" rel="noopener noreferrer" class="font-mono text-mono-sm text-tertiary hover:underline pt-sm border-t border-outline">@danielbermejo777-code</a>
+              </article>
+
+              <article class="h-full bg-surface border border-outline rounded-md p-lg flex flex-col justify-between gap-sm">
+                <div>
+                  <h3 class="font-title text-title-md text-secondary">Eric Daniel Molina Martínez</h3>
+                  <p class="font-body text-body-sm text-on-surface-muted pt-xs">Arte visual y efectos UI VFX (<code class="font-mono text-mono-sm">WastePopupVFX.cs</code> de alto contraste y revisión visual de escenas).</p>
+                </div>
+                <a href="https://github.com/EricMolina92" target="_blank" rel="noopener noreferrer" class="font-mono text-mono-sm text-tertiary hover:underline pt-sm border-t border-outline">@EricMolina92</a>
+              </article>
+
+              <article class="h-full bg-surface border border-outline rounded-md p-lg flex flex-col justify-between gap-sm">
+                <div>
+                  <h3 class="font-title text-title-md text-secondary">Oscar Yesid Agudelo Ardila</h3>
+                  <p class="font-body text-body-sm text-on-surface-muted pt-xs">Diseño sonoro e integración de audio (<code class="font-mono text-mono-sm">AudioManager.cs</code>, combos tonales, alertas y fanfarria de victoria).</p>
+                </div>
+                <a href="https://github.com/osyeaguarr-creator" target="_blank" rel="noopener noreferrer" class="font-mono text-mono-sm text-tertiary hover:underline pt-sm border-t border-outline">@osyeaguarr-creator</a>
+              </article>
+
+              <article class="h-full bg-surface border border-outline rounded-md p-lg flex flex-col justify-between gap-sm md:col-span-2">
+                <div>
+                  <h3 class="font-title text-title-md text-secondary">Karem Angélica Lucía Malagón Bobadilla</h3>
+                  <p class="font-body text-body-sm text-on-surface-muted pt-xs">Documentación técnica, aseguramiento de calidad (QA), declaración de IA, consentimientos informados e informe de aporte ciudadano.</p>
+                </div>
+                <a href="https://github.com/kamalagonb" target="_blank" rel="noopener noreferrer" class="font-mono text-mono-sm text-tertiary hover:underline pt-sm border-t border-outline">@kamalagonb</a>
+              </article>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. Accesibilidad WCAG 2.2 / DUA y Auditoría WebGL -->
+      <section id="accesibilidad" class="py-2xl lg:py-section bg-surface border-b border-outline">
+        <div class="max-w-7xl mx-auto px-lg lg:px-xl grid grid-cols-1 lg:grid-cols-12 gap-xl items-start">
+          <div class="lg:col-span-5 flex flex-col gap-lg">
+            <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-secondary text-balance">
+              Accesibilidad WCAG 2.2 / DUA y Auditoría WebGL
+            </h2>
+            <p class="font-body text-body-md text-on-surface-muted text-pretty">
+              Al compilar el prototipo WebGL auditamos primero la plantilla HTML por defecto de Unity y aplicamos correcciones verificadas con <strong class="font-semibold text-secondary">WAVE</strong>, <strong class="font-semibold text-secondary">axe DevTools</strong> y el lector de pantalla <strong class="font-semibold text-secondary">VoiceOver</strong>.
+            </p>
+
+            <div class="bg-surface-card border border-outline rounded-lg p-lg flex flex-col gap-md">
+              <h3 class="font-title text-title-md text-secondary">Controles de teclado implementados</h3>
+              <div class="grid grid-cols-3 gap-sm text-center">
+                <div class="bg-surface border border-outline rounded p-sm flex flex-col items-center gap-xs">
+                  <kbd class="font-mono text-mono-sm px-sm py-xs rounded bg-secondary text-on-secondary">1–4</kbd>
+                  <span class="font-body text-body-sm text-on-surface-muted">Elegir caneca</span>
+                </div>
+                <div class="bg-surface border border-outline rounded p-sm flex flex-col items-center gap-xs">
+                  <kbd class="font-mono text-mono-sm px-sm py-xs rounded bg-secondary text-on-secondary">M</kbd>
+                  <span class="font-body text-body-sm text-on-surface-muted">Silenciar audio</span>
+                </div>
+                <div class="bg-surface border border-outline rounded p-sm flex flex-col items-center gap-xs">
+                  <kbd class="font-mono text-mono-sm px-sm py-xs rounded bg-secondary text-on-secondary">ESC</kbd>
+                  <span class="font-body text-body-sm text-on-surface-muted">Menú principal</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7">
+            <div class="w-full overflow-x-auto bg-surface-card border border-outline rounded-lg">
+              <table class="w-full text-left border-collapse">
+                <caption class="sr-only">Comparativa de accesibilidad Antes vs. Después en la plantilla WebGL de Unity</caption>
+                <thead>
+                  <tr class="bg-secondary text-on-secondary">
+                    <th scope="col" class="px-lg py-md font-label text-label-sm uppercase tracking-wider">Criterio</th>
+                    <th scope="col" class="px-lg py-md font-label text-label-sm uppercase tracking-wider">Antes (Unity Default)</th>
+                    <th scope="col" class="px-lg py-md font-label text-label-sm uppercase tracking-wider">Después (Plantilla v3.0)</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-outline">
+                  <tr>
+                    <th scope="row" class="px-lg py-md font-title text-title-md text-secondary">3.1.1 Idioma</th>
+                    <td class="px-lg py-md font-body text-body-sm text-on-surface-muted">Atributo <code class="font-mono text-mono-sm">lang="en-us"</code> pese a que el contenido es en español.</td>
+                    <td class="px-lg py-md font-body text-body-sm text-primary font-medium">Atributo <code class="font-mono text-mono-sm">lang="es"</code> en todo el sitio y reproductor.</td>
+                  </tr>
+                  <tr>
+                    <th scope="row" class="px-lg py-md font-title text-title-md text-secondary">1.3.1 / 2.4.1 Regiones</th>
+                    <td class="px-lg py-md font-body text-body-sm text-on-surface-muted">Contenedores <code class="font-mono text-mono-sm">&lt;div&gt;</code> sin landmarks, sin <code class="font-mono text-mono-sm">&lt;h1&gt;</code> ni enlace de salto.</td>
+                    <td class="px-lg py-md font-body text-body-sm text-primary font-medium">Estructura con <code class="font-mono text-mono-sm">&lt;header&gt;</code>, <code class="font-mono text-mono-sm">&lt;nav&gt;</code>, <code class="font-mono text-mono-sm">&lt;main&gt;</code>, <code class="font-mono text-mono-sm">&lt;footer&gt;</code> y skip link.</td>
+                  </tr>
+                  <tr>
+                    <th scope="row" class="px-lg py-md font-title text-title-md text-secondary">2.1.1 / 4.1.2 Botones</th>
+                    <td class="px-lg py-md font-body text-body-sm text-on-surface-muted">Pantalla completa en <code class="font-mono text-mono-sm">&lt;div&gt;</code> sin foco y cambio de modo solo con <code class="font-mono text-mono-sm">TAB</code>.</td>
+                    <td class="px-lg py-md font-body text-body-sm text-primary font-medium"><code class="font-mono text-mono-sm">&lt;button&gt;</code> accesibles, foco nítido y botones clicables en inicio, HUD y cierre.</td>
+                  </tr>
+                  <tr>
+                    <th scope="row" class="px-lg py-md font-title text-title-md text-secondary">1.1.1 / 4.1.3 Canvas y carga</th>
+                    <td class="px-lg py-md font-body text-body-sm text-on-surface-muted"><code class="font-mono text-mono-sm">&lt;canvas&gt;</code> sin descripción ni barra de carga anunciada a lectores.</td>
+                    <td class="px-lg py-md font-body text-body-sm text-primary font-medium"><code class="font-mono text-mono-sm">role="application"</code>, <code class="font-mono text-mono-sm">aria-label</code>, guía textual y <code class="font-mono text-mono-sm">aria-live="polite"</code>.</td>
+                  </tr>
+                  <tr>
+                    <th scope="row" class="px-lg py-md font-title text-title-md text-secondary">1.4.1 / 1.4.2 / 1.4.4 Sensorial</th>
+                    <td class="px-lg py-md font-body text-body-sm text-on-surface-muted">Zoom móvil bloqueado (<code class="font-mono text-mono-sm">user-scalable=no</code>) y emojis no visibles en HUD.</td>
+                    <td class="px-lg py-md font-body text-body-sm text-primary font-medium">Zoom libre, etiquetas claras <code class="font-mono text-mono-sm">AUDIO [M]</code> / <code class="font-mono text-mono-sm">MENÚ [ESC]</code> y patrones daltónicos.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. Validación con jugadores reales y aporte ciudadano -->
+      <section id="pruebas" class="py-2xl lg:py-section bg-surface-card border-b border-outline">
+        <div class="max-w-7xl mx-auto px-lg lg:px-xl flex flex-col gap-2xl">
+          <div class="max-w-3xl">
+            <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-secondary text-balance">
+              Validación con jugadores reales y aporte ciudadano
+            </h2>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-xl items-stretch">
+            <!-- Bloque 1: Impacto ambiental y ciudadano -->
+            <article class="lg:col-span-5 bg-surface border border-outline rounded-lg overflow-hidden flex flex-col">
+              <img src="assets/river_clean_art.png" alt="Ilustración original del videojuego mostrando la estación de reciclaje y el río andino colombiano limpio y recuperado" class="w-full h-56 object-cover border-b border-outline">
+              <div class="p-lg lg:p-xl flex flex-col gap-md flex-1">
+                <h3 class="font-headline text-headline-md text-secondary text-balance">Impacto ambiental y ciudadano en Colombia</h3>
+                <p class="font-body text-body-md text-on-surface-muted text-pretty">
+                  La inadecuada disposición de residuos domésticos (como pilas, medicamentos vencidos, cajas con grasa o plásticos sucios) contamina quebradas y ríos del país. <strong>Río Limpio Adventure</strong> traduce la Resolución 2184 de 2019 en decisiones prácticas cotidianas, ayudando a estudiantes y familias a separar mejor desde casa.
+                </p>
+                <div class="mt-auto pt-md border-t border-outline flex flex-col gap-xs font-body text-body-sm text-on-surface-muted">
+                  <div class="flex items-center gap-xs">
+                    <span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">check_circle</span>
+                    <span>Aclaración práctica de residuos ambiguos frecuentes.</span>
+                  </div>
+                  <div class="flex items-center gap-xs">
+                    <span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">check_circle</span>
+                    <span>Acceso gratuito y abierto desde navegador web.</span>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <!-- Bloque 2: Espacio estructurado para pruebas reales con consentimiento informado -->
+            <article class="lg:col-span-7 bg-surface border border-outline rounded-lg p-lg lg:p-xl flex flex-col justify-between gap-lg">
+              <div class="flex flex-wrap items-center justify-between gap-sm border-b border-outline pb-md">
+                <div>
+                  <h3 class="font-headline text-headline-md text-secondary">Pruebas con jugadores reales</h3>
+                  <p class="font-body text-body-sm text-on-surface-muted">Sesiones de validación con consentimiento informado (mínimo 3 participantes)</p>
+                </div>
+                <span class="font-mono text-mono-sm px-md py-xs rounded bg-primary-container text-on-primary-container">En validación (n ≥ 3)</span>
+              </div>
+
+              <div class="grid grid-cols-1 gap-md">
+                <div class="bg-surface-card border border-outline rounded-md p-md flex flex-col gap-xs">
+                  <div class="flex items-center justify-between gap-sm">
+                    <span class="font-title text-title-md text-secondary">Participante 1 · Público objetivo</span>
+                    <span class="font-mono text-mono-sm text-tertiary">Pendiente de registro</span>
+                  </div>
+                  <p class="font-body text-body-sm text-on-surface-muted text-pretty">
+                    <em>[Espacio reservado para registrar perfil del jugador, consentimiento informado, modo jugado y retroalimentación real obtenida.]</em>
+                  </p>
+                </div>
+
+                <div class="bg-surface-card border border-outline rounded-md p-md flex flex-col gap-xs">
+                  <div class="flex items-center justify-between gap-sm">
+                    <span class="font-title text-title-md text-secondary">Participante 2 · Público objetivo</span>
+                    <span class="font-mono text-mono-sm text-tertiary">Pendiente de registro</span>
+                  </div>
+                  <p class="font-body text-body-sm text-on-surface-muted text-pretty">
+                    <em>[Espacio reservado para registrar perfil del jugador, consentimiento informado, modo jugado y retroalimentación real obtenida.]</em>
+                  </p>
+                </div>
+
+                <div class="bg-surface-card border border-outline rounded-md p-md flex flex-col gap-xs">
+                  <div class="flex items-center justify-between gap-sm">
+                    <span class="font-title text-title-md text-secondary">Participante 3 · Público objetivo</span>
+                    <span class="font-mono text-mono-sm text-tertiary">Pendiente de registro</span>
+                  </div>
+                  <p class="font-body text-body-sm text-on-surface-muted text-pretty">
+                    <em>[Espacio reservado para registrar perfil del jugador, consentimiento informado, modo jugado y retroalimentación real obtenida.]</em>
+                  </p>
+                </div>
+              </div>
+
+              <div class="bg-warm-sand border border-outline rounded-md p-md">
+                <h4 class="font-title text-title-md text-on-warm-sand mb-xs">Mejoras aplicadas tras las pruebas reales (v3.0)</h4>
+                <p class="font-body text-body-sm text-on-surface-muted text-pretty">
+                  <em>[Aquí se documentarán los ajustes concretos implementados en el repositorio a partir de los hallazgos recogidos con los 3 jugadores reales.]</em>
+                </p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. Reflexiones individuales del equipo -->
+      <section id="reflexiones" class="py-2xl lg:py-section bg-warm-sand border-b border-outline">
+        <div class="max-w-7xl mx-auto px-lg lg:px-xl flex flex-col gap-2xl">
+          <div class="max-w-3xl">
+            <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-secondary text-balance">
+              Reflexiones individuales del equipo
+            </h2>
+            <p class="font-body text-body-md text-on-surface-muted pt-sm">
+              Aporte individual de cada integrante sobre su proceso de aprendizaje y el impacto ciudadano del videojuego.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-lg items-stretch">
+            <article class="h-full bg-surface-card border border-outline rounded-md p-lg flex flex-col gap-sm">
+              <div class="border-b border-outline pb-sm">
+                <h3 class="font-title text-title-md text-secondary">Germán Andrés González González</h3>
+                <p class="font-mono text-mono-sm text-tertiary">Programador líder y repositorio</p>
+              </div>
+              <p class="font-body text-body-md text-on-surface-muted text-pretty">
+                Trabajar en Río Limpio Adventure durante todo el semestre me mostró que programar un videojuego educativo implica pensar primero en quien lo va a usar. Pasar los residuos a JSON, separar el Modo Libre del Modo Reto y corregir detalles reales de accesibilidad en WebGL nos permitió entregar una herramienta clara que cualquier persona puede abrir en el navegador para aprender a separar bien sus residuos y cuidar el agua desde casa.
+              </p>
+            </article>
+
+            <article class="h-full bg-surface-card border border-outline rounded-md p-lg flex flex-col gap-sm">
+              <div class="border-b border-outline pb-sm">
+                <h3 class="font-title text-title-md text-secondary">Daniel Enrique Bermejo Polo</h3>
+                <p class="font-mono text-mono-sm text-tertiary">Diseño UI, sprites y WCAG/DUA</p>
+              </div>
+              <p class="font-body text-body-md text-on-surface-muted text-pretty">
+                <em>[Espacio reservado para la reflexión individual de Daniel sobre el proceso de diseño accesible y el aporte ciudadano del videojuego.]</em>
+              </p>
+            </article>
+
+            <article class="h-full bg-surface-card border border-outline rounded-md p-lg flex flex-col gap-sm">
+              <div class="border-b border-outline pb-sm">
+                <h3 class="font-title text-title-md text-secondary">Eric Daniel Molina Martínez</h3>
+                <p class="font-mono text-mono-sm text-tertiary">Arte visual y efectos VFX</p>
+              </div>
+              <p class="font-body text-body-md text-on-surface-muted text-pretty">
+                <em>[Espacio reservado para la reflexión individual de Eric sobre la dirección visual/VFX y el aporte ciudadano del videojuego.]</em>
+              </p>
+            </article>
+
+            <article class="h-full bg-surface-card border border-outline rounded-md p-lg flex flex-col gap-sm">
+              <div class="border-b border-outline pb-sm">
+                <h3 class="font-title text-title-md text-secondary">Oscar Yesid Agudelo Ardila</h3>
+                <p class="font-mono text-mono-sm text-tertiary">Diseño sonoro e integración</p>
+              </div>
+              <p class="font-body text-body-md text-on-surface-muted text-pretty">
+                <em>[Espacio reservado para la reflexión individual de Oscar sobre el diseño sonoro interactivo y el aporte ciudadano del videojuego.]</em>
+              </p>
+            </article>
+
+            <article class="h-full bg-surface-card border border-outline rounded-md p-lg flex flex-col gap-sm md:col-span-2 lg:col-span-2">
+              <div class="border-b border-outline pb-sm">
+                <h3 class="font-title text-title-md text-secondary">Karem Angélica Lucía Malagón Bobadilla</h3>
+                <p class="font-mono text-mono-sm text-tertiary">Documentación técnica y QA</p>
+              </div>
+              <p class="font-body text-body-md text-on-surface-muted text-pretty">
+                <em>[Espacio reservado para la reflexión individual de Karem sobre la documentación, pruebas con usuarios reales y el aporte ciudadano del videojuego.]</em>
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- 9. Pie de página institucional -->
+    <footer class="bg-secondary text-on-secondary py-2xl">
+      <div class="max-w-7xl mx-auto px-lg lg:px-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-lg">
+        <div class="flex flex-col gap-xs">
+          <p class="font-title text-title-md text-on-secondary">
+            UNAD — Escuela de Ciencias Básicas, Tecnología e Ingeniería (ECBTI)
+          </p>
+          <p class="font-body text-body-sm text-secondary-container">
+            Curso Programación para Videojuegos (213027A) · Grupo 213027_3 · Tutor: Gonzalo Andrés Barrera Rivera · 2026
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-md">
+          <a href="https://github.com/andresgongon/Pixel-Dev-Squad" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-xs px-md py-sm rounded border border-secondary-container text-on-secondary font-label text-label-sm hover:bg-tertiary transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-on-secondary">
+            <span>Repositorio GitHub</span>
+          </a>
+          <a href="play/index.html" class="inline-flex items-center gap-xs px-md py-sm rounded bg-primary text-on-primary font-label text-label-sm hover:bg-tertiary transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-on-secondary">
+            <span>Versión jugable WebGL</span>
+          </a>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('mobile-menu-btn');
+      var menu = document.getElementById('mobile-menu');
+      if (btn && menu) {
+        btn.addEventListener('click', function () {
+          var isHidden = menu.classList.contains('hidden');
+          menu.classList.toggle('hidden');
+          btn.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

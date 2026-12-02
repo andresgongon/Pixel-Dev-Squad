@@ -67,8 +67,18 @@ namespace RioLimpio
         public Text endGameTitleText;
         public Text endGameImpactSummaryText;
 
+        // Runtime-generated accessible buttons for mouse/touch/WebGL navigation
+        private Button startModeToggleButton;
+        private Text startModeToggleLabel;
+        private Button endRestartButton;
+        private Button endSwitchModeButton;
+        private Text endSwitchModeLabel;
+        private Button endMenuButton;
+        private Button hudMenuButton;
+
         private Coroutine feedbackCoroutine;
         private Coroutine guardianPoseCoroutine;
+        private Coroutine endGameCoroutine;
         private Canvas cachedCanvas;
 
         private void Awake()
@@ -79,6 +89,8 @@ namespace RioLimpio
                 cachedCanvas = FindFirstObjectByType<Canvas>();
             }
 
+            CreateAccessibleNavigationButtons();
+
             if (startMissionButton != null)
             {
                 startMissionButton.onClick.AddListener(OnStartMissionButtonClicked);
@@ -87,6 +99,214 @@ namespace RioLimpio
             if (muteToggleButton != null)
             {
                 muteToggleButton.onClick.AddListener(OnMuteButtonClicked);
+            }
+        }
+
+        // Clones existing themed UI buttons so mouse-only and WebGL players never rely solely on keyboard shortcuts
+        private void CreateAccessibleNavigationButtons()
+        {
+            // 1. Start Screen: Clickable mode switch button next to Start Mission button
+            if (startMissionPanel != null && startMissionButton != null)
+            {
+                RectTransform startBtnRect = startMissionButton.GetComponent<RectTransform>();
+                if (startBtnRect != null)
+                {
+                    startBtnRect.anchoredPosition = new Vector2(175f, -202f);
+                    startBtnRect.sizeDelta = new Vector2(310f, 58f);
+                }
+
+                startModeToggleButton = CreateClonedButton(
+                    startMissionButton,
+                    startMissionPanel.transform,
+                    "StartModeToggleButton",
+                    new Vector2(-175f, -202f),
+                    new Vector2(310f, 58f),
+                    "⚡ CAMBIAR A MODO RETO",
+                    16,
+                    new Color(0.95f, 0.98f, 1f, 1f),
+                    out startModeToggleLabel,
+                    OnStartModeToggleButtonClicked
+                );
+            }
+
+            // 2. End Game Panel: Reposition summary text upward and add Repeat / Switch Mode / Main Menu buttons
+            if (endGamePanel != null && startMissionButton != null)
+            {
+                if (endGameImpactSummaryText != null)
+                {
+                    RectTransform summaryRect = endGameImpactSummaryText.GetComponent<RectTransform>();
+                    if (summaryRect != null)
+                    {
+                        summaryRect.anchoredPosition = new Vector2(0f, 16f);
+                        summaryRect.sizeDelta = new Vector2(700f, 345f);
+                    }
+                    endGameImpactSummaryText.fontSize = 16;
+                }
+
+                Text unusedLabel;
+                endRestartButton = CreateClonedButton(
+                    startMissionButton,
+                    endGamePanel.transform,
+                    "EndRestartButton",
+                    new Vector2(-230f, -202f),
+                    new Vector2(205f, 50f),
+                    "↻ REPETIR [R]",
+                    15,
+                    new Color(0.85f, 1f, 0.85f, 1f),
+                    out unusedLabel,
+                    OnEndRestartButtonClicked
+                );
+
+                endSwitchModeButton = CreateClonedButton(
+                    startMissionButton,
+                    endGamePanel.transform,
+                    "EndSwitchModeButton",
+                    new Vector2(0f, -202f),
+                    new Vector2(225f, 50f),
+                    "⚡ MODO RETO",
+                    15,
+                    new Color(1f, 0.94f, 0.72f, 1f),
+                    out endSwitchModeLabel,
+                    OnEndSwitchModeButtonClicked
+                );
+
+                endMenuButton = CreateClonedButton(
+                    startMissionButton,
+                    endGamePanel.transform,
+                    "EndMenuButton",
+                    new Vector2(230f, -202f),
+                    new Vector2(205f, 50f),
+                    "🏠 MENÚ [ESC]",
+                    15,
+                    new Color(0.92f, 0.96f, 1f, 1f),
+                    out unusedLabel,
+                    OnReturnToMenuButtonClicked
+                );
+            }
+
+            // 3. HUD Top-Right: Clear text-labeled Mute toggle and Main Menu button (WCAG 2.2 visible labels)
+            if (muteToggleButton != null && muteToggleButton.transform.parent != null)
+            {
+                RectTransform muteRect = muteToggleButton.GetComponent<RectTransform>();
+                if (muteRect != null)
+                {
+                    muteRect.anchoredPosition = new Vector2(546f, 205f);
+                    muteRect.sizeDelta = new Vector2(118f, 36f);
+                }
+                if (muteButtonLabel != null)
+                {
+                    muteButtonLabel.fontSize = 13;
+                    RectTransform muteLblRect = muteButtonLabel.GetComponent<RectTransform>();
+                    if (muteLblRect != null)
+                    {
+                        muteLblRect.sizeDelta = new Vector2(108f, 30f);
+                    }
+                }
+
+                Text unusedMenuLabel;
+                hudMenuButton = CreateClonedButton(
+                    muteToggleButton,
+                    muteToggleButton.transform.parent,
+                    "HudMenuButton",
+                    new Vector2(420f, 205f),
+                    new Vector2(118f, 36f),
+                    "MENÚ [ESC]",
+                    13,
+                    new Color(0.95f, 0.95f, 1f, 1f),
+                    out unusedMenuLabel,
+                    OnReturnToMenuButtonClicked
+                );
+
+                if (hudMenuButton != null)
+                {
+                    hudMenuButton.gameObject.SetActive(false);
+                }
+            }
+        }
+
+        private Button CreateClonedButton(
+            Button template,
+            Transform parent,
+            string objectName,
+            Vector2 anchoredPos,
+            Vector2 sizeDelta,
+            string initialText,
+            int fontSize,
+            Color textColor,
+            out Text labelText,
+            UnityEngine.Events.UnityAction clickHandler)
+        {
+            labelText = null;
+            if (template == null || parent == null) return null;
+
+            GameObject cloneObj = Instantiate(template.gameObject, parent);
+            cloneObj.name = objectName;
+
+            RectTransform rect = cloneObj.GetComponent<RectTransform>();
+            if (rect != null)
+            {
+                rect.anchoredPosition = anchoredPos;
+                rect.sizeDelta = sizeDelta;
+            }
+
+            Button btn = cloneObj.GetComponent<Button>();
+            if (btn != null)
+            {
+                btn.onClick = new Button.ButtonClickedEvent();
+                Navigation nav = btn.navigation;
+                nav.mode = Navigation.Mode.None;
+                btn.navigation = nav;
+                if (clickHandler != null)
+                {
+                    btn.onClick.AddListener(clickHandler);
+                }
+            }
+
+            labelText = cloneObj.GetComponentInChildren<Text>();
+            if (labelText != null)
+            {
+                labelText.text = initialText;
+                labelText.fontSize = fontSize;
+                labelText.color = textColor;
+                RectTransform lblRect = labelText.GetComponent<RectTransform>();
+                if (lblRect != null)
+                {
+                    lblRect.sizeDelta = new Vector2(sizeDelta.x - 16f, sizeDelta.y - 8f);
+                }
+            }
+
+            return btn;
+        }
+
+        private void OnStartModeToggleButtonClicked()
+        {
+            if (GameManager.Instance != null)
+            {
+                GameManager.Instance.ToggleGameModeFromStartScreen();
+            }
+        }
+
+        private void OnEndRestartButtonClicked()
+        {
+            if (GameManager.Instance != null)
+            {
+                GameManager.Instance.StartNewGame();
+            }
+        }
+
+        private void OnEndSwitchModeButtonClicked()
+        {
+            if (GameManager.Instance != null)
+            {
+                GameManager.Instance.ToggleGameModeAndRestart();
+            }
+        }
+
+        private void OnReturnToMenuButtonClicked()
+        {
+            if (GameManager.Instance != null)
+            {
+                GameManager.Instance.ReturnToStartScreen();
             }
         }
 
@@ -121,7 +341,7 @@ namespace RioLimpio
         {
             if (muteButtonLabel != null)
             {
-                muteButtonLabel.text = isMuted ? "🔇 [M]" : "🔊 [M]";
+                muteButtonLabel.text = isMuted ? "MUDO [M]" : "AUDIO [M]";
                 muteButtonLabel.color = isMuted
                     ? new Color(1f, 0.45f, 0.45f, 1f)
                     : new Color(0.75f, 1f, 0.78f, 1f);
@@ -177,6 +397,10 @@ namespace RioLimpio
             {
                 feedbackBubbleObject.SetActive(false);
             }
+            if (hudMenuButton != null)
+            {
+                hudMenuButton.gameObject.SetActive(false);
+            }
             if (startMissionPanel != null)
             {
                 startMissionPanel.SetActive(true);
@@ -191,6 +415,28 @@ namespace RioLimpio
             {
                 startMissionPanel.SetActive(false);
             }
+            if (hudMenuButton != null)
+            {
+                hudMenuButton.gameObject.SetActive(true);
+            }
+        }
+
+        // Hides end game panel and restores HUD menu control for a new session
+        public void HideEndGamePanel()
+        {
+            if (endGameCoroutine != null)
+            {
+                StopCoroutine(endGameCoroutine);
+                endGameCoroutine = null;
+            }
+            if (endGamePanel != null)
+            {
+                endGamePanel.SetActive(false);
+            }
+            if (hudMenuButton != null)
+            {
+                hudMenuButton.gameObject.SetActive(true);
+            }
         }
 
         // Live text refresh for the start mission panel
@@ -199,6 +445,13 @@ namespace RioLimpio
             if (startMissionTitleText != null)
             {
                 startMissionTitleText.text = "🏆 RÍO LIMPIO: MISIÓN RECICLAJE 🏆";
+            }
+
+            if (startModeToggleLabel != null)
+            {
+                startModeToggleLabel.text = isTimeAttackMode
+                    ? "🌱 CAMBIAR A MODO LIBRE"
+                    : "⚡ CAMBIAR A MODO RETO";
             }
 
             if (startMissionBodyText != null)
@@ -217,12 +470,12 @@ namespace RioLimpio
 
                 string promptLine = showNameError
                     ? "<color=#FF5555>⚠ ¡OBLIGATORIO: ESCRIBE TU NOMBRE PARA COMENZAR! ⚠</color>"
-                    : "Presiona [TAB] para alternar modo  |  [ENTER] o clic en ¡COMENZAR MISIÓN!";
+                    : "Usa los botones de abajo o [TAB] para cambiar modo y [ENTER] para empezar";
 
                 startMissionBodyText.text =
                     $"¡BIENVENIDO, GUARDIÁN AMBIENTAL!\n\n" +
                     $"TU NOMBRE:  {nameDisplay}\n" +
-                    $"MODO: {modeDisplay}  <color=#CCCCCC>[Presiona TAB para cambiar]</color>\n" +
+                    $"MODO: {modeDisplay}  <color=#CCCCCC>[Botón o tecla TAB]</color>\n" +
                     $"{modeDescription}\n\n" +
                     $"────────────────────────────────────────\n" +
                     $"CÓDIGO DE COLORES (RESOLUCIÓN 2184 DE 2019):\n" +
@@ -231,7 +484,7 @@ namespace RioLimpio
                     $"  [3] NEGRA:  No aprovechables (servilletas, cajas con grasa, vasos encerados, recibos)\n" +
                     $"  [4] ROJA:   Peligrosos y especiales (pilas, medicamentos, bombillos, RAEE, aerosoles)\n" +
                     $"────────────────────────────────────────\n" +
-                    $"CONTROLES: Arrastra o teclas [1]-[4]  |  🔊 [M]: Audio  |  [ESC]: Menú\n\n" +
+                    $"CONTROLES: Arrastra, clic en caneca o teclas [1]-[4]  |  [M] Audio  |  [ESC] Menú\n\n" +
                     $"{promptLine}";
             }
         }
@@ -429,7 +682,12 @@ namespace RioLimpio
         {
             if (endGamePanel == null) return;
 
-            StartCoroutine(EndGameSequenceRoutine(
+            if (endGameCoroutine != null)
+            {
+                StopCoroutine(endGameCoroutine);
+            }
+
+            endGameCoroutine = StartCoroutine(EndGameSequenceRoutine(
                 victory, totalClassified, finalScore, rankPosition, rankGrade, rankTitle, topEntries, currentPlayerName, isEditingName, plasticCount, organicCount, isTimeAttackMode));
         }
 
@@ -454,7 +712,17 @@ namespace RioLimpio
                     ? $"🎉 ¡MISIÓN CUMPLIDA! Puntaje final: {finalScore:N0} pts 💧🐟"
                     : $"🎉 ¡MISIÓN EDUCATIVA COMPLETADA! Has limpiado el río 💧🐟";
                 ShowFeedbackBubble(victoryMsg, true, 4.0f);
-                yield return new WaitForSeconds(3.0f);
+                yield return new WaitForSeconds(2.6f);
+            }
+            else
+            {
+                ShowFeedbackBubble("💧 ¡SE AGOTARON LAS VIDAS DEL RÍO! Revisa tus resultados y vuelve a intentarlo.", false, 3.0f);
+                yield return new WaitForSeconds(1.8f);
+            }
+
+            if (hudMenuButton != null)
+            {
+                hudMenuButton.gameObject.SetActive(false);
             }
 
             endGamePanel.SetActive(true);
@@ -477,19 +745,26 @@ namespace RioLimpio
             int organicCount,
             bool isTimeAttackMode = false)
         {
+            if (endSwitchModeLabel != null)
+            {
+                endSwitchModeLabel.text = isTimeAttackMode
+                    ? "🌱 MODO LIBRE"
+                    : "⚡ MODO RETO";
+            }
+
             if (endGameTitleText != null)
             {
                 if (!isTimeAttackMode)
                 {
                     endGameTitleText.text = "🌿 ¡MISIÓN DE APRENDIZAJE COMPLETADA! 🌿";
                 }
-                else if (rankPosition == 1 && finalScore > 0)
+                else if (victory && rankPosition == 1 && finalScore > 0)
                 {
                     endGameTitleText.text = "🏆 ¡NUEVO RÉCORD #1 DE LA ESTACIÓN! 🏆";
                 }
                 else
                 {
-                    endGameTitleText.text = victory ? "¡RÍO ANDINO 100% RECUPERADO! 🐟" : "¡INTÉNTALO DE NUEVO, GUARDIÁN!";
+                    endGameTitleText.text = victory ? "¡RÍO ANDINO 100% RECUPERADO! 🐟" : "💧 ¡INTÉNTALO DE NUEVO, GUARDIÁN!";
                 }
             }
 
@@ -508,9 +783,7 @@ namespace RioLimpio
                         $"  • [3] NEGRA:  Servilletas sucias, cajas con grasa, recibos y vasos encerados.\n" +
                         $"  • [4] ROJA:   Peligrosos y especiales (pilas, bombillos, medicamentos, RAEE, aerosoles).\n\n" +
                         $"────────────────────────────────────────\n" +
-                        $"💧 Impacto ecológico: Has protegido ~{liters:N0} litros de agua en el río.\n" +
-                        $"────────────────────────────────────────\n" +
-                        $"Presiona [R] para repetir  |  [TAB] para MODO RETO  |  [ESC] Menú Principal";
+                        $"💧 Impacto ecológico: Has protegido ~{liters:N0} litros de agua en el río.";
                 }
                 else
                 {
@@ -528,20 +801,22 @@ namespace RioLimpio
 
                     string namePrompt = isEditingName
                         ? $"▶ EDITANDO NOMBRE: [ {currentPlayerName}_ ]  (Escribe y presiona ENTER)\n"
-                        : $"TU NOMBRE REGISTRADO: [ {currentPlayerName} ]  (Presiona [N] para cambiar)\n";
+                        : $"JUGADOR: [ {currentPlayerName} ]  (Presiona [N] para editar nombre)\n";
+
+                    string statusBanner = victory
+                        ? $"✅ ¡VICTORIA! Clasificaste todos los residuos ({totalClassified} de {targetTotal})\n"
+                        : $"⚠ DERROTA: Se agotaron las 3 vidas del ecosistema ({totalClassified} de {targetTotal} residuos)\n";
 
                     endGameImpactSummaryText.text =
-                        $"⭐ TU PUNTAJE FINAL:  {finalScore:N0} pts  (Puesto #{rankPosition} en el Ranking)\n" +
-                        $"🎖 CALIFICACIÓN:      {rankGrade} - {rankTitle}\n\n" +
+                        statusBanner +
+                        $"⭐ PUNTAJE FINAL: {finalScore:N0} pts (Puesto #{rankPosition})  |  {rankGrade} - {rankTitle}\n" +
                         $"────────────────────────────────────────\n" +
                         $"     TABLA DE MEJORES PUNTAJES (HALL OF FAME)\n" +
                         $"────────────────────────────────────────\n" +
                         lbStr +
                         $"────────────────────────────────────────\n" +
                         namePrompt +
-                        $"────────────────────────────────────────\n" +
-                        $"• Residuos separados en fuente: {totalClassified} de {targetTotal}  |  Agua protegida: ~{liters:N0} L\n\n" +
-                        $"Presiona [R] para repetir  |  [TAB] para MODO LIBRE  |  [ESC] Menú Principal";
+                        $"💧 Agua protegida en esta misión: ~{liters:N0} L";
                 }
             }
         }
