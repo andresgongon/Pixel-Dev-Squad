@@ -165,7 +165,7 @@
           <a href="#accesibilidad" class="font-label text-label-lg text-secondary py-xs">Accesibilidad</a>
           <a href="#pruebas" class="font-label text-label-lg text-secondary py-xs">Pruebas</a>
           <a href="#reflexiones" class="font-label text-label-lg text-secondary py-xs">Reflexiones</a>
-          <a href="play/index.html" class="mt-xs inline-flex items-center justify-center gap-sm px-lg py-sm rounded bg-primary text-on-primary font-label text-label-lg">
+          <a href="play/index.html#play-heading" class="mt-xs inline-flex items-center justify-center gap-sm px-lg py-sm rounded bg-primary text-on-primary font-label text-label-lg">
             <span class="material-symbols-outlined text-title-lg" aria-hidden="true">play_arrow</span>
             <span>Jugar ahora (WebGL)</span>
           </a>
@@ -193,7 +193,7 @@
             </p>
 
             <div class="flex flex-wrap items-center gap-sm pt-xs">
-              <a href="play/index.html" class="inline-flex items-center justify-center gap-xs px-lg py-md rounded bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary focus-visible:ring-offset-2">
+              <a href="play/index.html#game-stage" class="inline-flex items-center justify-center gap-xs px-lg py-md rounded bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary focus-visible:ring-offset-2">
                 <span class="material-symbols-outlined text-title-lg" aria-hidden="true">sports_esports</span>
                 <span>Jugar en navegador (WebGL)</span>
               </a>
@@ -225,7 +225,7 @@
               </div>
 
               <div class="overflow-hidden rounded-md border border-outline bg-surface-card">
-                <img src="assets/gameplay_station.jpg" alt="Captura real del videojuego Río Limpio Adventure mostrando a la guardiana ambiental, la caja de pizza con grasa por clasificar, el río andino y las cuatro canecas oficiales: blanca, verde, negra y roja" class="w-full aspect-video object-cover">
+                <img src="assets/gameplay_station.jpg" alt="Estación de reciclaje de Río Limpio Adventure con las 4 canecas oficiales" class="w-full aspect-video object-cover">
               </div>
 
               <div class="grid grid-cols-3 gap-sm pt-xs border-t border-tertiary text-center">
@@ -272,7 +272,7 @@
                   Cargado dinámicamente desde <code class="font-mono text-mono-sm">waste_catalog.json</code>, incluyendo residuos ambiguos cotidianos (caja de pizza con grasa, vaso encerado, Tetra Pak, pilas) con explicación pedagógica inmediata.
                 </p>
               </div>
-              <pre class="bg-secondary text-on-secondary rounded-md p-md font-mono text-mono-sm overflow-x-auto"><code>{
+              <pre tabindex="0" role="region" aria-label="Ejemplo de registro JSON en waste_catalog.json" class="bg-secondary text-on-secondary rounded-md p-md font-mono text-mono-sm overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary focus-visible:ring-offset-2"><code>{
   "itemId": "servilleta_usada",
   "displayName": "Servilleta Usada con Grasa",
   "categoryIndex": 2,
@@ -543,7 +543,7 @@
           </div>
 
           <div class="lg:col-span-7">
-            <div class="w-full overflow-x-auto bg-surface-card border border-outline rounded-lg">
+            <div tabindex="0" role="region" aria-label="Tabla comparativa de accesibilidad Antes y Después" class="w-full overflow-x-auto bg-surface-card border border-outline rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary">
               <table class="w-full text-left border-collapse">
                 <caption class="sr-only">Comparativa de accesibilidad Antes vs. Después en la plantilla WebGL de Unity</caption>
                 <thead>
@@ -598,7 +598,7 @@
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-xl items-stretch">
             <!-- Bloque 1: Impacto ambiental y ciudadano -->
             <article class="lg:col-span-5 bg-surface border border-outline rounded-lg overflow-hidden flex flex-col">
-              <img src="assets/river_clean_art.png" alt="Ilustración original del videojuego mostrando la estación de reciclaje y el río andino colombiano limpio y recuperado" class="w-full h-56 object-cover border-b border-outline">
+              <img src="assets/river_clean_art.png" alt="Ilustración del río andino limpio y recuperado en Río Limpio Adventure" class="w-full h-56 object-cover border-b border-outline">
               <div class="p-lg lg:p-xl flex flex-col gap-md flex-1">
                 <h3 class="font-headline text-headline-md text-secondary text-balance">Impacto ambiental y ciudadano en Colombia</h3>
                 <p class="font-body text-body-md text-on-surface-muted text-pretty">
