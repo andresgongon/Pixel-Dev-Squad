@@ -177,7 +177,7 @@ namespace RioLimpio
             }
         }
 
-        // Live keyboard text capture for the initial Start Mission screen
+        // Live keyboard shortcuts and fallback input for the Start Mission screen
         private void HandleStartScreenInput()
         {
             if (Input.GetKeyDown(KeyCode.Tab))
@@ -189,6 +189,12 @@ namespace RioLimpio
             if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter))
             {
                 OnStartMissionConfirmed();
+                return;
+            }
+
+            // When the clickable UI InputField is present, let it handle text entry cleanly without duplicate characters
+            if (uiManager != null && uiManager.HasStartNameInputField)
+            {
                 return;
             }
 
@@ -213,6 +219,17 @@ namespace RioLimpio
             }
         }
 
+        // Updates player name directly from the visible Start Screen InputField
+        public void SetPlayerNameFromInputField(string inputValue)
+        {
+            if (!isWaitingAtStartScreen) return;
+            currentPlayerName = string.IsNullOrEmpty(inputValue) ? "" : inputValue.ToUpper();
+            if (uiManager != null)
+            {
+                uiManager.RefreshStartMissionPanel(currentPlayerName, isTimeAttackMode, false);
+            }
+        }
+
         // Switches between Educational (Free) mode and Time-Attack (Challenge) mode on the start screen
         public void ToggleGameModeFromStartScreen()
         {
@@ -227,6 +244,7 @@ namespace RioLimpio
             if (uiManager != null)
             {
                 uiManager.RefreshStartMissionPanel(currentPlayerName, isTimeAttackMode, false);
+                uiManager.FocusStartNameInput();
             }
         }
 
@@ -245,6 +263,8 @@ namespace RioLimpio
         // Confirms player name (mandatory non-empty) and launches the active recycling session
         public void OnStartMissionConfirmed()
         {
+            if (!isWaitingAtStartScreen) return;
+
             if (AudioManager.Instance != null)
             {
                 AudioManager.Instance.EnsureBackgroundMusicPlaying();
@@ -260,6 +280,7 @@ namespace RioLimpio
                 if (uiManager != null)
                 {
                     uiManager.RefreshStartMissionPanel(currentPlayerName, isTimeAttackMode, true);
+                    uiManager.FocusStartNameInput();
                 }
                 return;
             }

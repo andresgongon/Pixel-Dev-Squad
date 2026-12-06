@@ -440,7 +440,7 @@
               </div>
               <h3 class="font-title text-title-lg text-secondary">Fin de juego, WebGL, ejecutable .zip, auditoría WCAG/WAVE/axe y pruebas reales</h3>
               <p class="font-body text-body-md text-on-surface-muted text-pretty">
-                Condiciones completas de cierre (hito 50%, victoria, derrota y reinicio con botones clicables para web), publicación WebGL en GitHub Pages y ejecutable <code class="font-mono text-mono-sm">.zip</code>, auditoría con WAVE/axe/VoiceOver y validación con mínimo 3 jugadores reales.
+                Condiciones completas de cierre (hito 50%, victoria, derrota y reinicio con botones clicables y campo de nombre <code class="font-mono text-mono-sm">InputField</code>), sonido dedicado de derrota (<code class="font-mono text-mono-sm">defeat.wav</code>), publicación WebGL en GitHub Pages y ejecutable <code class="font-mono text-mono-sm">.zip</code>, auditoría con WAVE/axe/VoiceOver y validación con 4 jugadores reales.
               </p>
             </li>
           </ol>
@@ -495,7 +495,7 @@
               <article class="h-full bg-surface border border-outline rounded-md p-lg flex flex-col justify-between gap-sm">
                 <div>
                   <h3 class="font-title text-title-md text-secondary">Oscar Yesid Agudelo Ardila</h3>
-                  <p class="font-body text-body-sm text-on-surface-muted pt-xs">Diseño sonoro e integración de audio (<code class="font-mono text-mono-sm">AudioManager.cs</code>, combos tonales, alertas y fanfarria de victoria).</p>
+                  <p class="font-body text-body-sm text-on-surface-muted pt-xs">Diseño sonoro e integración de audio (<code class="font-mono text-mono-sm">AudioManager.cs</code>, combos tonales, alertas, fanfarria de victoria y sonido dedicado de derrota <code class="font-mono text-mono-sm">defeat.wav</code>).</p>
                 </div>
                 <a href="https://github.com/osyeaguarr-creator" target="_blank" rel="noopener noreferrer" class="font-mono text-mono-sm text-tertiary hover:underline pt-sm border-t border-outline">@osyeaguarr-creator</a>
               </article>
@@ -503,7 +503,7 @@
               <article class="h-full bg-surface border border-outline rounded-md p-lg flex flex-col justify-between gap-sm md:col-span-2">
                 <div>
                   <h3 class="font-title text-title-md text-secondary">Karem Angélica Lucía Malagón Bobadilla</h3>
-                  <p class="font-body text-body-sm text-on-surface-muted pt-xs">Documentación técnica, aseguramiento de calidad (QA), declaración de IA, consentimientos informados e informe de aporte ciudadano.</p>
+                  <p class="font-body text-body-sm text-on-surface-muted pt-xs">Documentación técnica, aseguramiento de calidad (QA), formatos de consentimiento y usabilidad, pruebas reales (Participantes 3 y 4) e informe de aporte ciudadano.</p>
                 </div>
                 <a href="https://github.com/kamalagonb" target="_blank" rel="noopener noreferrer" class="font-mono text-mono-sm text-tertiary hover:underline pt-sm border-t border-outline">@kamalagonb</a>
               </article>
@@ -624,45 +624,58 @@
                   <h3 class="font-headline text-headline-md text-secondary">Pruebas con jugadores reales</h3>
                   <p class="font-body text-body-sm text-on-surface-muted">Sesiones de validación con consentimiento informado (mínimo 3 participantes)</p>
                 </div>
-                <span class="font-mono text-mono-sm px-md py-xs rounded bg-primary-container text-on-primary-container">En validación (n ≥ 3)</span>
+                <span class="font-mono text-mono-sm px-md py-xs rounded bg-primary-container text-on-primary-container">4 jugadores validados (n = 4)</span>
               </div>
 
               <div class="grid grid-cols-1 gap-md">
                 <div class="bg-surface-card border border-outline rounded-md p-md flex flex-col gap-xs">
                   <div class="flex items-center justify-between gap-sm">
-                    <span class="font-title text-title-md text-secondary">Participante 1 · Público objetivo</span>
-                    <span class="font-mono text-mono-sm text-tertiary">Pendiente de registro</span>
+                    <span class="font-title text-title-md text-secondary">Participante 1 · Niño de 8 años (Barranquilla)</span>
+                    <span class="font-mono text-mono-sm text-tertiary">Modo Libre + Reto</span>
                   </div>
                   <p class="font-body text-body-sm text-on-surface-muted text-pretty">
-                    <em>[Espacio reservado para registrar perfil del jugador, consentimiento informado, modo jugado y retroalimentación real obtenida.]</em>
+                    Prueba remota en PC (Chrome) con consentimiento firmado por acudiente. Jugó con arrastre y teclas, logró victoria y calificó la claridad de botones, audio y pistas en 5/5. El residuo que le generó más duda fue <strong>Tetra Pak</strong>; lo que más le gustó fue limpiar el río y sugirió agregar abejas volando en las flores.
                   </p>
                 </div>
 
                 <div class="bg-surface-card border border-outline rounded-md p-md flex flex-col gap-xs">
                   <div class="flex items-center justify-between gap-sm">
-                    <span class="font-title text-title-md text-secondary">Participante 2 · Público objetivo</span>
-                    <span class="font-mono text-mono-sm text-tertiary">Pendiente de registro</span>
+                    <span class="font-title text-title-md text-secondary">Participante 2 · Niño de 10 años</span>
+                    <span class="font-mono text-mono-sm text-tertiary">Modo Reto · Mac Safari</span>
                   </div>
                   <p class="font-body text-body-sm text-on-surface-muted text-pretty">
-                    <em>[Espacio reservado para registrar perfil del jugador, consentimiento informado, modo jugado y retroalimentación real obtenida.]</em>
+                    Prueba con consentimiento de padre en Mac (Safari) usando arrastre (2 intentos en Modo Reto). Le llamó mucho la atención superar su récord y aprendió que las <strong>pilas y residuos peligrosos van en la caneca roja</strong>, la cual no conocía. Al inicio buscó instintivamente una caja de texto donde hacer clic para escribir su nombre.
                   </p>
                 </div>
 
                 <div class="bg-surface-card border border-outline rounded-md p-md flex flex-col gap-xs">
                   <div class="flex items-center justify-between gap-sm">
-                    <span class="font-title text-title-md text-secondary">Participante 3 · Público objetivo</span>
-                    <span class="font-mono text-mono-sm text-tertiary">Pendiente de registro</span>
+                    <span class="font-title text-title-md text-secondary">Participante 3 · Par académico (pedagogía e-learning)</span>
+                    <span class="font-mono text-mono-sm text-tertiary">Modo Libre + Reto · WebGL</span>
                   </div>
                   <p class="font-body text-body-sm text-on-surface-muted text-pretty">
-                    <em>[Espacio reservado para registrar perfil del jugador, consentimiento informado, modo jugado y retroalimentación real obtenida.]</em>
+                    Prueba de 20 min en WebGL con consentimiento y ficha firmados. Completó <strong>Modo Libre</strong> con victoria (20/20, 1.975 pts, racha x15) y llegó a 19/20 en <strong>Modo Reto</strong> (7.108 pts). Destacó que el sonido <em>«ayuda a saber los aciertos y desaciertos»</em> y su gran valor pedagógico para colegios; observó que el Modo Reto se siente un poco rápido.
+                  </p>
+                </div>
+
+                <div class="bg-surface-card border border-outline rounded-md p-md flex flex-col gap-xs">
+                  <div class="flex items-center justify-between gap-sm">
+                    <span class="font-title text-title-md text-secondary">Participante 4 · Niño de 9 años (3.° de primaria)</span>
+                    <span class="font-mono text-mono-sm text-tertiary">Modo Libre · Mac WebGL</span>
+                  </div>
+                  <p class="font-body text-body-sm text-on-surface-muted text-pretty">
+                    Prueba de 20 min en WebGL con autorización firmada por madre y asentimiento del niño. Logró victoria en <strong>Modo Libre</strong> (20/20 residuos, 1.700 pts, 3/3 vidas) valorando controles, fluidez, diseño visual y sonido al máximo sin dificultades. Preguntó por la <strong>Resolución 2184 de 2019</strong>, motivando la idea de incluir una explicación infantil de la norma.
                   </p>
                 </div>
               </div>
 
-              <div class="bg-warm-sand border border-outline rounded-md p-md">
-                <h4 class="font-title text-title-md text-on-warm-sand mb-xs">Mejoras aplicadas tras las pruebas reales (v3.0)</h4>
+              <div class="bg-warm-sand border border-outline rounded-md p-md flex flex-col gap-xs">
+                <h4 class="font-title text-title-md text-on-warm-sand">Mejoras aplicadas tras las pruebas reales (v3.0)</h4>
                 <p class="font-body text-body-sm text-on-surface-muted text-pretty">
-                  <em>[Aquí se documentarán los ajustes concretos implementados en el repositorio a partir de los hallazgos recogidos con los 3 jugadores reales.]</em>
+                  <strong>1) Campo de nombre clicable:</strong> a partir de la observación con el Participante 2, se reemplazó el texto plano inicial por un <strong><code class="font-mono text-mono-sm">InputField</code> real clicable</strong> con borde visible, cursor activo y foco automático en <code class="font-mono text-mono-sm">UIManager.cs</code>.
+                </p>
+                <p class="font-body text-body-sm text-on-surface-muted text-pretty">
+                  <strong>2) Sonido dedicado de derrota:</strong> tras las pruebas en Modo Reto (Participantes 2 y 3) y la valoración del audio para distinguir aciertos y desaciertos, se integró <code class="font-mono text-mono-sm">Assets/Audio/SFX/defeat.wav</code> en <code class="font-mono text-mono-sm">AudioManager</code> (<code class="font-mono text-mono-sm">commit 187d728</code>).
                 </p>
               </div>
             </article>
@@ -699,7 +712,7 @@
                 <p class="font-mono text-mono-sm text-tertiary">Diseño UI, sprites y WCAG/DUA</p>
               </div>
               <p class="font-body text-body-md text-on-surface-muted text-pretty">
-                <em>[Espacio reservado para la reflexión individual de Daniel sobre el proceso de diseño accesible y el aporte ciudadano del videojuego.]</em>
+                El desarrollo de este videojuego fue una experiencia de aprendizaje que me permitió fortalecer mis habilidades en diseño, modelado y desarrollo, además de comprender la importancia de la accesibilidad y el trabajo en equipo. Considero que el juego aporta a la ciudadanía porque promueve la conciencia ambiental, enseña a los niños a clasificar correctamente los residuos y fomenta hábitos responsables de reciclaje. A través de una experiencia interactiva y educativa, buscamos motivar a las nuevas generaciones a cuidar el medio ambiente y contribuir a la construcción de una sociedad más limpia y sostenible.
               </p>
             </article>
 
@@ -708,8 +721,8 @@
                 <h3 class="font-title text-title-md text-secondary">Eric Daniel Molina Martínez</h3>
                 <p class="font-mono text-mono-sm text-tertiary">Arte visual y efectos VFX</p>
               </div>
-              <p class="font-body text-body-md text-on-surface-muted text-pretty">
-                <em>[Espacio reservado para la reflexión individual de Eric sobre la dirección visual/VFX y el aporte ciudadano del videojuego.]</em>
+              <p lang="en" class="font-body text-body-md text-on-surface-muted text-pretty">
+                Working on the final stage of Río Limpio Adventure: Misión Reciclaje showed me that good visual design in an educational game is not just about making sprites look nice in Unity, but making sure every message is easy to read when the game runs in a real web browser. When I checked the WebGL build, I paid close attention to the victory and defeat screens, the contrast of the buttons, and how the floating feedback popups behaved when sorting items under Resolution 2184 of 2019. Watching real players interact with the game also helped me realize that small visual cues—like clear color codes, icons on the bins, and readable end-of-game results—make a big difference for kids and students trying to learn how to separate waste without getting confused. Overall, this project taught me how visual art, UI feedback, and web accessibility work together to turn a simple class prototype into a practical educational tool.
               </p>
             </article>
 
@@ -719,7 +732,7 @@
                 <p class="font-mono text-mono-sm text-tertiary">Diseño sonoro e integración</p>
               </div>
               <p class="font-body text-body-md text-on-surface-muted text-pretty">
-                <em>[Espacio reservado para la reflexión individual de Oscar sobre el diseño sonoro interactivo y el aporte ciudadano del videojuego.]</em>
+                El desarrollo de Río Limpio Adventure: Misión Reciclaje fue una experiencia que me permitió fortalecer mis conocimientos y poner en práctica mis habilidades en el desarrollo de videojuegos. Mi aporte principal fue realizar toda la parte de sonido, trabajando en los elementos de audio necesarios para complementar la experiencia del jugador. Considero que este proyecto tiene un gran aporte social, porque utiliza el entretenimiento como una herramienta para enseñar la importancia del reciclaje, el cuidado de los ríos y la protección del medio ambiente. Esta experiencia me permitió comprender que la tecnología y los videojuegos pueden contribuir a la educación y generar conciencia sobre problemáticas que nos afectan a todos.
               </p>
             </article>
 
@@ -728,8 +741,8 @@
                 <h3 class="font-title text-title-md text-secondary">Karem Angélica Lucía Malagón Bobadilla</h3>
                 <p class="font-mono text-mono-sm text-tertiary">Documentación técnica y QA</p>
               </div>
-              <p class="font-body text-body-md text-on-surface-muted text-pretty">
-                <em>[Espacio reservado para la reflexión individual de Karem sobre la documentación, pruebas con usuarios reales y el aporte ciudadano del videojuego.]</em>
+              <p lang="en" class="font-body text-body-md text-on-surface-muted text-pretty">
+                Developing Río Limpio Adventure: Misión Reciclaje was a deeply enriching learning experience that allowed me to bridge technical video game programming skills with user-centered design and environmental education. Throughout the process, I learned how to translate complex regulatory concepts like Resolution 2184 of 2019 into intuitive, accessible mechanics tailored to children, integrating WCAG 2.2 criteria and Universal Design for Learning principles directly into Unity and WebGL workflows. Most importantly, conducting real-user usability tests taught me the value of empirical observation, showing how small interface adjustments, clearer feedback cues, and balanced pacing directly impact comprehension, accessibility, and meaningful engagement.
               </p>
             </article>
           </div>

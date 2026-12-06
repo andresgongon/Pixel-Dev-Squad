@@ -67,7 +67,9 @@ namespace RioLimpio
         public Text endGameTitleText;
         public Text endGameImpactSummaryText;
 
-        // Runtime-generated accessible buttons for mouse/touch/WebGL navigation
+        // Runtime-generated accessible controls for mouse/touch/WebGL navigation
+        private InputField startNameInputField;
+        private Outline startNameInputBorder;
         private Button startModeToggleButton;
         private Text startModeToggleLabel;
         private Button endRestartButton;
@@ -75,6 +77,8 @@ namespace RioLimpio
         private Text endSwitchModeLabel;
         private Button endMenuButton;
         private Button hudMenuButton;
+
+        public bool HasStartNameInputField => startNameInputField != null;
 
         private Coroutine feedbackCoroutine;
         private Coroutine guardianPoseCoroutine;
@@ -105,9 +109,11 @@ namespace RioLimpio
         // Clones existing themed UI buttons so mouse-only and WebGL players never rely solely on keyboard shortcuts
         private void CreateAccessibleNavigationButtons()
         {
-            // 1. Start Screen: Clickable mode switch button next to Start Mission button
+            // 1. Start Screen: Visible clickable InputField for player name + clickable mode switch button
             if (startMissionPanel != null && startMissionButton != null)
             {
+                CreateStartNameInputField();
+
                 RectTransform startBtnRect = startMissionButton.GetComponent<RectTransform>();
                 if (startBtnRect != null)
                 {
@@ -278,6 +284,151 @@ namespace RioLimpio
             return btn;
         }
 
+        // Creates a visible, clickable text input field on the Start screen (added from real-player playtesting feedback)
+        private void CreateStartNameInputField()
+        {
+            if (startMissionPanel == null) return;
+
+            Font uiFont = startMissionBodyText != null && startMissionBodyText.font != null
+                ? startMissionBodyText.font
+                : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+
+            // Shift start body text slightly downward so the input box sits cleanly above the mode instructions
+            if (startMissionBodyText != null)
+            {
+                RectTransform bodyRect = startMissionBodyText.GetComponent<RectTransform>();
+                if (bodyRect != null)
+                {
+                    bodyRect.anchoredPosition = new Vector2(0f, -24f);
+                    bodyRect.sizeDelta = new Vector2(720f, 285f);
+                }
+                startMissionBodyText.fontSize = 15;
+            }
+
+            // Label to the left of the input field
+            GameObject labelObj = new GameObject("StartNameLabel");
+            labelObj.transform.SetParent(startMissionPanel.transform, false);
+            RectTransform labelRect = labelObj.AddComponent<RectTransform>();
+            labelRect.anchoredPosition = new Vector2(-215f, 154f);
+            labelRect.sizeDelta = new Vector2(140f, 38f);
+            Text labelTxt = labelObj.AddComponent<Text>();
+            labelTxt.font = uiFont;
+            labelTxt.text = "TU NOMBRE:";
+            labelTxt.fontSize = 16;
+            labelTxt.fontStyle = FontStyle.Bold;
+            labelTxt.alignment = TextAnchor.MiddleRight;
+            labelTxt.color = new Color(1f, 0.88f, 0.40f, 1f);
+            labelTxt.raycastTarget = false;
+            Outline labelOutline = labelObj.AddComponent<Outline>();
+            labelOutline.effectColor = new Color(0.05f, 0.05f, 0.05f, 0.95f);
+            labelOutline.effectDistance = new Vector2(1.5f, -1.5f);
+
+            // Visible bordered InputField container
+            GameObject fieldObj = new GameObject("StartNameInputField");
+            fieldObj.transform.SetParent(startMissionPanel.transform, false);
+            RectTransform fieldRect = fieldObj.AddComponent<RectTransform>();
+            fieldRect.anchoredPosition = new Vector2(68f, 154f);
+            fieldRect.sizeDelta = new Vector2(400f, 42f);
+
+            Image bgImage = fieldObj.AddComponent<Image>();
+            bgImage.color = new Color(0.06f, 0.12f, 0.21f, 0.98f);
+            bgImage.raycastTarget = true;
+
+            startNameInputBorder = fieldObj.AddComponent<Outline>();
+            startNameInputBorder.effectColor = new Color(0.95f, 0.80f, 0.32f, 1f);
+            startNameInputBorder.effectDistance = new Vector2(2f, -2f);
+
+            // Placeholder child text
+            GameObject phObj = new GameObject("Placeholder");
+            phObj.transform.SetParent(fieldObj.transform, false);
+            RectTransform phRect = phObj.AddComponent<RectTransform>();
+            phRect.anchorMin = Vector2.zero;
+            phRect.anchorMax = Vector2.one;
+            phRect.offsetMin = new Vector2(14f, 4f);
+            phRect.offsetMax = new Vector2(-14f, -4f);
+            Text phTxt = phObj.AddComponent<Text>();
+            phTxt.font = uiFont;
+            phTxt.text = "Haz clic o escribe tu nombre aquí...";
+            phTxt.fontSize = 15;
+            phTxt.fontStyle = FontStyle.Italic;
+            phTxt.alignment = TextAnchor.MiddleLeft;
+            phTxt.color = new Color(0.78f, 0.86f, 0.94f, 0.72f);
+            phTxt.raycastTarget = false;
+
+            // Editable child text (supportRichText must be false for Unity InputField)
+            GameObject txtObj = new GameObject("Text");
+            txtObj.transform.SetParent(fieldObj.transform, false);
+            RectTransform txtRect = txtObj.AddComponent<RectTransform>();
+            txtRect.anchorMin = Vector2.zero;
+            txtRect.anchorMax = Vector2.one;
+            txtRect.offsetMin = new Vector2(14f, 4f);
+            txtRect.offsetMax = new Vector2(-14f, -4f);
+            Text inputTxt = txtObj.AddComponent<Text>();
+            inputTxt.font = uiFont;
+            inputTxt.text = "";
+            inputTxt.fontSize = 18;
+            inputTxt.fontStyle = FontStyle.Bold;
+            inputTxt.alignment = TextAnchor.MiddleLeft;
+            inputTxt.color = Color.white;
+            inputTxt.supportRichText = false;
+            inputTxt.horizontalOverflow = HorizontalWrapMode.Overflow;
+            inputTxt.raycastTarget = false;
+
+            startNameInputField = fieldObj.AddComponent<InputField>();
+            startNameInputField.targetGraphic = bgImage;
+            startNameInputField.textComponent = inputTxt;
+            startNameInputField.placeholder = phTxt;
+            startNameInputField.characterLimit = 14;
+            startNameInputField.lineType = InputField.LineType.SingleLine;
+            startNameInputField.caretWidth = 3;
+            startNameInputField.customCaretColor = true;
+            startNameInputField.caretColor = new Color(1f, 0.88f, 0.35f, 1f);
+            startNameInputField.selectionColor = new Color(0.22f, 0.55f, 0.85f, 0.45f);
+
+            Navigation nav = startNameInputField.navigation;
+            nav.mode = Navigation.Mode.None;
+            startNameInputField.navigation = nav;
+
+            startNameInputField.onValidateInput += ValidatePlayerNameChar;
+            startNameInputField.onValueChanged.AddListener(OnStartNameInputChanged);
+        }
+
+        private char ValidatePlayerNameChar(string text, int charIndex, char addedChar)
+        {
+            if (char.IsLetterOrDigit(addedChar) || addedChar == ' ' || addedChar == '.')
+            {
+                return char.ToUpper(addedChar);
+            }
+            return '\0';
+        }
+
+        private void OnStartNameInputChanged(string newValue)
+        {
+            if (GameManager.Instance != null)
+            {
+                GameManager.Instance.SetPlayerNameFromInputField(newValue);
+            }
+        }
+
+        public void FocusStartNameInput()
+        {
+            if (startNameInputField != null && gameObject.activeInHierarchy)
+            {
+                StartCoroutine(FocusStartNameInputRoutine());
+            }
+        }
+
+        private IEnumerator FocusStartNameInputRoutine()
+        {
+            yield return null;
+            if (startNameInputField != null && startMissionPanel != null && startMissionPanel.activeInHierarchy)
+            {
+                startNameInputField.Select();
+                startNameInputField.ActivateInputField();
+                startNameInputField.MoveTextEnd(false);
+            }
+        }
+
         private void OnStartModeToggleButtonClicked()
         {
             if (GameManager.Instance != null)
@@ -406,6 +557,7 @@ namespace RioLimpio
                 startMissionPanel.SetActive(true);
             }
             RefreshStartMissionPanel(playerName, isTimeAttackMode, showNameError);
+            FocusStartNameInput();
         }
 
         // Hides start mission panel
@@ -454,12 +606,33 @@ namespace RioLimpio
                     : "⚡ CAMBIAR A MODO RETO";
             }
 
+            if (startNameInputField != null)
+            {
+                string safeName = playerName ?? "";
+                if (startNameInputField.text != safeName)
+                {
+                    startNameInputField.SetTextWithoutNotify(safeName);
+                }
+            }
+
+            if (startNameInputBorder != null)
+            {
+                if (showNameError)
+                {
+                    startNameInputBorder.effectColor = new Color(1f, 0.32f, 0.32f, 1f);
+                }
+                else if (!string.IsNullOrWhiteSpace(playerName))
+                {
+                    startNameInputBorder.effectColor = new Color(0.42f, 1f, 0.55f, 1f);
+                }
+                else
+                {
+                    startNameInputBorder.effectColor = new Color(0.95f, 0.80f, 0.32f, 1f);
+                }
+            }
+
             if (startMissionBodyText != null)
             {
-                string nameDisplay = string.IsNullOrEmpty(playerName)
-                    ? "<color=#FFD966>[ Escribe tu nombre con el teclado_ ]</color>"
-                    : $"<color=#6EFF8B>[ {playerName}_ ]</color>";
-
                 string modeDisplay = isTimeAttackMode
                     ? "<color=#FFAA33>⚡ Modo Reto (Contrarreloj)</color>"
                     : "<color=#55FF77>🌱 Modo Libre (Sin tiempo)</color>";
@@ -469,12 +642,10 @@ namespace RioLimpio
                     : "<color=#99FFB3>\"Aprende la clasificación ambiental a tu propio ritmo: sin límite de tiempo, sin pérdida de vidas y con explicaciones de la guardiana para cada residuo.\"</color>";
 
                 string promptLine = showNameError
-                    ? "<color=#FF5555>⚠ ¡OBLIGATORIO: ESCRIBE TU NOMBRE PARA COMENZAR! ⚠</color>"
+                    ? "<color=#FF5555>⚠ ¡OBLIGATORIO: ESCRIBE TU NOMBRE ARRIBA PARA COMENZAR! ⚠</color>"
                     : "Usa los botones de abajo o [TAB] para cambiar modo y [ENTER] para empezar";
 
                 startMissionBodyText.text =
-                    $"¡BIENVENIDO, GUARDIÁN AMBIENTAL!\n\n" +
-                    $"TU NOMBRE:  {nameDisplay}\n" +
                     $"MODO: {modeDisplay}  <color=#CCCCCC>[Botón o tecla TAB]</color>\n" +
                     $"{modeDescription}\n\n" +
                     $"────────────────────────────────────────\n" +
@@ -489,6 +660,34 @@ namespace RioLimpio
             }
         }
 
+        private static Sprite runtimeSolidFillSprite;
+
+        // Ensures the progress bar Image has a valid sprite so Unity's Image.Type.Filled renders fillAmount accurately.
+        private void EnsureProgressBarFillSetup()
+        {
+            if (progressBarFill == null) return;
+
+            if (progressBarFill.sprite == null)
+            {
+                if (runtimeSolidFillSprite == null)
+                {
+                    Texture2D tex = Texture2D.whiteTexture;
+                    runtimeSolidFillSprite = Sprite.Create(
+                        tex,
+                        new Rect(0f, 0f, tex.width, tex.height),
+                        new Vector2(0.5f, 0.5f)
+                    );
+                }
+
+                progressBarFill.sprite = runtimeSolidFillSprite;
+            }
+
+            progressBarFill.type = Image.Type.Filled;
+            progressBarFill.fillMethod = Image.FillMethod.Horizontal;
+            progressBarFill.fillOrigin = (int)Image.OriginHorizontal.Left;
+            progressBarFill.preserveAspect = false;
+        }
+
         // Updates progress HUD
         public void UpdateProgressHUD(int classifiedCount, int targetTotal)
         {
@@ -497,6 +696,7 @@ namespace RioLimpio
 
             if (progressBarFill != null)
             {
+                EnsureProgressBarFillSetup();
                 progressBarFill.fillAmount = ratio;
             }
 
